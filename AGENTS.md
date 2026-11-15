@@ -14,6 +14,7 @@
   10. **Bun 在 Windows 7 下 `ENOTSUP` 与网络失败修复完成（待部署验收）**：彻底排查查明 Bun / `uSockets` 在 `recv()` 中硬编码传入 Windows 8+ 标志位 `MSG_PUSH_IMMEDIATE (0x20)` 触发 `WSAEOPNOTSUPP (10045)` 导致出站连接报 `ENOTSUP` / 发送 `TCP RST`，以及入站服务报 `ENOTSUP: operation not supported on socket, read`，同时定位到 `WSOCK32.dll` 延迟加载绕过兼容层及 `SIO_TCP_INITIAL_RTO (0x98000011)` 控制码未处理问题。在 `KexDll/dllrewrt.c` 中将 `wsock32.dll` 纳入强制重写白名单，在 `01-Extended DLLs/KxNet/winsock.c` 与 `kxnet.def` 中实现并按序号导出 `recv @16`、`recvfrom @17`、`WSAIoctl @74`、`WSARecv @87`、`WSARecvFrom @89`，在 `kxnetp.h` 增加对应控制宏，并在 `forwards.c` 中消除重复导出冲突。全量安装包 `D:\project\VxKex-NEXT\KexSetup_Release.exe`（SHA256: `e173e24a9ecbef1f4bdd72d4ea1aaad37310bc173c9a6ef6ac1960d46b930dfa`）已构建完成，待部署验收。详见 [`docx/Bun在Win7下ENOTSUP与网络失败根因逆向分析-20261101.md`](docx/Bun在Win7下ENOTSUP与网络失败根因逆向分析-20261101.md) 与 [`docx/VxKex-NEXT修复Bun网络兼容性设计方案-20261101.md`](docx/VxKex-NEXT修复Bun网络兼容性设计方案-20261101.md)。
   11. **OpenCode `auth login` 登录界面框线乱码（`鈹?` / `鈼?` / `鈻?枲`）修复完成并验收通过（2026-11-13）**：根因为 Bun 启动时调用 `SetConsoleOutputCP(65001)` 后写 UTF-8 字节，而 PowerShell 936 守护把真实代码页改回 936，conhost 按 GBK 解码。在 `01-Extended DLLs/KxBase/console.c` 新增 `Ext_SetConsoleOutputCP` 记录应用声明的代码页，仅当“声明 65001 且真实代码页不是 65001”时把窄字符输出按 UTF-8 解码（跨调用残留拼接、8192 WCHAR 切片）后走宽字符管线，其他情况保持原生路径；`file.c` 的 `WriteFile` 转发条件同步覆盖；回滚开关 `VXKEX_NO_CONSOLE_UTF8=1`。离线测试 `test/ansi-features-test.exe` Test 8 全部通过（初始 936 控制台下 Test 2 第 324 行为既有双宽问题）。安装包 `KexSetup_Release.exe`（SHA256 `ED5C3F15493D181DC473554C8370968FCE6E824090886330EC5A2F5CD4DEEA9A`）已由用户部署，`opencode auth login` 框线与 `■` 显示正常，中文输入、斜杠菜单居中、问答菜单高亮均无回归。详见 [`docx/OpenCode登录界面乱码与UTF8字节流控制台输出修复方案-20261108.md`](docx/OpenCode登录界面乱码与UTF8字节流控制台输出修复方案-20261108.md)。
   12. **OpenCode 2.3.0 启动报 `error code 127` 修复完成并验收通过（2026-11-14）**：OpenCode 2.3.0 解压的 OpenTUI 渲染库（Zig 编译）静态导入 Win8+ 的 `ntdll!NtSetInformationVirtualMemory`（仅用于内存映射后的预取），`kxnt.dll` 缺该导出导致 `0xc0000139`。在 `KexDll/ntvmem.c` 实现（仅 `VmPrefetchInformation` 返回成功，另两类返回 `STATUS_NOT_SUPPORTED` 并记日志），由 `kxnt.def` 以 `Nt`/`Zw` 两名转发导出；删除 `NtDll.h` 中过时的 `NTSYSCALLAPI` 原型，改在 `KexDll.h` 声明。安装包 `KexSetup_Release.exe`（SHA256 `E89EC8B81D1853BC405DA517C429349DD0E0B1F3405BF7E490D767E925832E43`）已部署，`opencode` 2.3.0 正常启动，中文输入、斜杠菜单、问答高亮、`auth login` 框线、真实模型请求均通过。详见 [`docx/OpenCode-2.3.0升级后error-code-127原因分析与修复方案-20261113.md`](docx/OpenCode-2.3.0升级后error-code-127原因分析与修复方案-20261113.md)。
+  13. **Codex 扩展升级后 "Codex could not start" 修复（2026-11-14 写入补丁，重载后日志显示界面已恢复）**：Codex 扩展 11-13 自动升级到 `26.1111.21308`，覆盖了 `out\extension.js`，10-24 打的界面启动等待 120 秒补丁丢失，回到官方写死的 30 秒；11-14 系统重启后首次冷启动 VS Code 时界面未在 30 秒内就绪，被替换为错误页。后端正常、非 API 缺失。已用版本无关的脚本 `docx/repair-codex-startup-timeout.cjs` 重新改为 120 秒。详见 [`docx/Codex升级后界面启动失败原因与修复-20261114.md`](docx/Codex升级后界面启动失败原因与修复-20261114.md)。
 - **插件 / CLI 升级后起不来（`error code 127`、`0xc0000139`、`XXX not found`）**：先按 [`docx/VxKex下插件与CLI升级后API缺失排查手册-20261114.md`](docx/VxKex下插件与CLI升级后API缺失排查手册-20261114.md) 排查，工具为 `docx/vxkex-read-log.ps1`（读 VxKex 日志）与 `docx/vxkex-check-imports.ps1`（全量核对导入）。
 - 相关排查设计与报告：[pwsh 字符双写黑屏与 VS Code 终端滚动重行排查解决](docx/pwsh黑屏与VSCode终端滚动重行排查解决-20261024.md)、`docx/当前工作.md`。
 - 提交身份仅配置在本仓库：`liusj <liusj2000@users.noreply.github.com>`。
@@ -128,3 +129,15 @@ MSBuild.exe "D:\project\VxKex-NEXT\VxKex.sln" /p:Configuration=Release /p:Platfo
        - ③ 植入安全校验逻辑：在版本探测失败时，调用 Node 内置 `crypto` 计算现有 `agy.exe` 的 SHA512/SHA256 并与当前已拉取的发布清单比对，若完全一致则将清单版本写入缓存并返回“版本有效，跳过下载”；
        - ④ 执行 `node --check` 语法与健全性验证；
        - ⑤ 验证通过后写入补丁，并指引用户执行 `Developer: Reload Window` 重载生效。
+
+## Codex 插件界面启动等待补丁与升级后复查约定
+
+- **背景**：Codex 扩展（`openai.chatgpt`）的侧栏界面有一个写死 30 秒的启动监视器，到期就把界面替换成 "Codex could not start" 静态错误页。本机冷启动时界面常常超过 30 秒才就绪，所以把它改成了 120 秒。**扩展每次升级都会覆盖 `out\extension.js`，补丁随之丢失**，而且要到下一次冷启动（例如系统重启后首次打开 VS Code）才暴露。
+- **新会话自动检查**：开启新会话，或用户提到 / 出现 "Codex could not start" 时，AI 助手必须主动运行：
+  `D:\project\claude-code-engineering\node-v22.22.2-win-x64\node.exe D:\project\VxKex-NEXT\docx\repair-codex-startup-timeout.cjs --check`
+  - 退出码 0：已是 120 秒，无需处理；
+  - 退出码 2：官方 30 秒原版，运行同一脚本的 `--apply`（自动备份、语法校验、核对哈希），然后提示用户执行 `Developer: Reload Window`；
+  - 退出码 3：监视器代码与已知形态不符，**不得硬改**，先阅读新版 `out\extension.js` 中 `renderer_ready_timeout` 附近的实现，确认官方是否已调整，再决定。
+- **判断是否属于此问题**：看最新会话的 `Codex.log` 是否有 `renderer_ready_timeout` 及其 `timeoutMs`；同时有 `Initialize received` 说明后端正常。若 `timeoutMs` 已是 120000 仍超时，不再加长，按文档第五节收集日志另行分析。
+- **边界**：AI 助手不能自行重载窗口（会中断当前会话）；是否关闭该扩展的自动更新由用户决定。
+- 文档：[`docx/Codex升级后界面启动失败原因与修复-20261114.md`](docx/Codex升级后界面启动失败原因与修复-20261114.md)；备份目录：`D:\VSCode-win32-x64-1.107.1\data\codex-startup-timeout-backups\`。

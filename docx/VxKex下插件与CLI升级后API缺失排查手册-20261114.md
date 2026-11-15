@@ -237,7 +237,7 @@ RESULT: static missing = 1, delay-load missing = 0, unverified forwarders = 0
 | --- | --- | --- |
 | npm 装完后 `bin\xxx.exe` 只有几百字节，是一段文本 | 安装脚本被 npm 拦截没有运行，需要 `--allow-scripts=<包名>` | [`opencode2安装问题说明及解决措施-20261022.md`](opencode2安装问题说明及解决措施-20261022.md) |
 | Antigravity 每次重启都重新下载约 200MB 后端 | 扩展的版本探测超时后直接重下，不核对本地文件；扩展升级会覆盖补丁 | `AGENTS.md` 相关约定、[`Antigravity重复下载安装原因与修复-20261023.md`](Antigravity重复下载安装原因与修复-20261023.md) |
-| Codex 侧栏时好时坏，报启动超时 | 界面加载慢，与内存压力有关，后端其实正常 | [`Codex插件间歇启动失败复查-20261101.md`](Codex插件间歇启动失败复查-20261101.md) |
+| Codex 侧栏显示 "Codex could not start" | 界面没在官方写死的 30 秒内就绪，后端其实正常。本机改成了 120 秒，但**扩展升级会冲掉补丁**，冷启动时复发。先运行 `repair-codex-startup-timeout.cjs --check` | [`Codex升级后界面启动失败原因与修复-20261114.md`](Codex升级后界面启动失败原因与修复-20261114.md)、[`Codex插件间歇启动失败复查-20261101.md`](Codex插件间歇启动失败复查-20261101.md) |
 | 界面乱码、错位、没有高亮、中文输入夹杂字母 | 控制台转义序列或代码页问题，不是加载问题 | `AGENTS.md` 最新会话任务各条 |
 
 快速检查入口文件是不是真的可执行程序：
