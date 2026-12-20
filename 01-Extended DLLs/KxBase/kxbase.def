@@ -216,6 +216,7 @@ EXPORTS
 
 	;; security.c
 	CreateWellKnownSid						= Ext_CreateWellKnownSid
+	GetAppContainerNamedObjectPath
 	DeriveCapabilitySidsFromName
 
 	;; verspoof.c

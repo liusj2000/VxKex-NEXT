@@ -455,6 +455,134 @@ FoundMatch:
 // TODO: implement IsWellKnownSid
 //
 
+#ifndef ERROR_NOT_APPCONTAINER
+#  define ERROR_NOT_APPCONTAINER 4250L
+#endif
+#ifndef ERROR_INVALID_PACKAGE_SID_LENGTH
+#  define ERROR_INVALID_PACKAGE_SID_LENGTH 4253L
+#endif
+
+// TokenAppContainerSid and TOKEN_APPCONTAINER_INFORMATION are new in Windows 8.
+typedef struct _KXBASE_TOKEN_PACKAGE {
+	PSID Sid;
+	UCHAR Storage[SECURITY_MAX_SID_SIZE];
+} KXBASE_TOKEN_PACKAGE;
+
+STATIC NTSTATUS KxBasepQueryTokenPackage(
+	IN	HANDLE					Token OPTIONAL,
+	OUT	KXBASE_TOKEN_PACKAGE	*Package)
+{
+	NTSTATUS Status;
+	HANDLE OpenedToken;
+	ULONG Length;
+	TOKEN_TYPE Type;
+
+	OpenedToken = NULL;
+	if (!Token) {
+		Status = NtOpenThreadToken(NtCurrentThread(), TOKEN_QUERY, TRUE, &OpenedToken);
+		if (Status == STATUS_NO_TOKEN) {
+			Status = NtOpenProcessToken(NtCurrentProcess(), TOKEN_QUERY, &OpenedToken);
+		}
+		if (!NT_SUCCESS(Status)) {
+			return Status;
+		}
+		Token = OpenedToken;
+	}
+
+	Status = NtQueryInformationToken(
+		Token, (TOKEN_INFORMATION_CLASS) 31, Package, sizeof(*Package), &Length);
+
+	if (Status == STATUS_INVALID_INFO_CLASS) {
+		// Windows 7 has no package tokens. Still validate the caller's handle
+		// and TOKEN_QUERY access before reporting a non-container token.
+		Package->Sid = NULL;
+		Status = NtQueryInformationToken(Token, TokenType, &Type, sizeof(Type), &Length);
+	}
+
+	if (OpenedToken) {
+		NtClose(OpenedToken);
+	}
+	return Status;
+}
+
+KXBASEAPI BOOL WINAPI GetAppContainerNamedObjectPath(
+	IN	HANDLE	Token OPTIONAL,
+	IN	PSID	AppContainerSid OPTIONAL,
+	IN	ULONG	ObjectPathLength,
+	OUT	LPWSTR	ObjectPath OPTIONAL,
+	OUT	PULONG	ReturnLength)
+{
+	STATIC CONST WCHAR Prefix[] = L"AppContainerNamedObjects\\";
+	STATIC CONST SID_IDENTIFIER_AUTHORITY PackageAuthority = SECURITY_APP_PACKAGE_AUTHORITY;
+	NTSTATUS Status;
+	KXBASE_TOKEN_PACKAGE Package;
+	UNICODE_STRING SidString;
+	WCHAR SidBuffer[192];
+	UCHAR Count;
+
+	if (!ReturnLength) {
+		RtlSetLastWin32Error(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	*ReturnLength = 0;
+	if (Token && AppContainerSid) {
+		RtlSetLastWin32Error(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	if (!AppContainerSid) {
+		Status = KxBasepQueryTokenPackage(Token, &Package);
+		if (!NT_SUCCESS(Status)) {
+			BaseSetLastNTError(Status);
+			return FALSE;
+		}
+		AppContainerSid = Package.Sid;
+		if (!AppContainerSid) {
+			RtlSetLastWin32Error(ERROR_NOT_APPCONTAINER);
+			return FALSE;
+		}
+	}
+
+	if (!RtlValidSid(AppContainerSid) ||
+		!RtlEqualMemory(&((SID *) AppContainerSid)->IdentifierAuthority,
+			&PackageAuthority, sizeof(PackageAuthority))) {
+		RtlSetLastWin32Error(ERROR_INVALID_SID);
+		return FALSE;
+	}
+
+	Count = *RtlSubAuthorityCountSid(AppContainerSid);
+	if (Count != SECURITY_PARENT_PACKAGE_RID_COUNT && Count != SECURITY_CHILD_PACKAGE_RID_COUNT) {
+		RtlSetLastWin32Error(ERROR_INVALID_PACKAGE_SID_LENGTH);
+		return FALSE;
+	}
+
+	if (*RtlSubAuthoritySid(AppContainerSid, 0) != SECURITY_APP_PACKAGE_BASE_RID) {
+		RtlSetLastWin32Error(ERROR_INVALID_SID);
+		return FALSE;
+	}
+
+	// This API only formats a relative path. It does not create an object
+	// directory or grant access to any named objects.
+	RtlInitEmptyUnicodeString(&SidString, SidBuffer, sizeof(SidBuffer));
+	Status = RtlConvertSidToUnicodeString(&SidString, AppContainerSid, FALSE);
+	if (!NT_SUCCESS(Status)) {
+		BaseSetLastNTError(Status);
+		return FALSE;
+	}
+
+	*ReturnLength = ARRAYSIZE(Prefix) + SidString.Length / sizeof(WCHAR);
+	if (!ObjectPath || ObjectPathLength < *ReturnLength) {
+		RtlSetLastWin32Error(ERROR_INSUFFICIENT_BUFFER);
+		return FALSE;
+	}
+
+	RtlCopyMemory(ObjectPath, Prefix, sizeof(Prefix) - sizeof(WCHAR));
+	RtlCopyMemory(ObjectPath + ARRAYSIZE(Prefix) - 1, SidString.Buffer, SidString.Length);
+	ObjectPath[*ReturnLength - 1] = UNICODE_NULL;
+	return TRUE;
+}
+
 KXBASEAPI BOOL WINAPI DeriveCapabilitySidsFromName(
 	IN	LPCWSTR	CapName,
 	OUT	PSID	**CapabilityGroupSids,

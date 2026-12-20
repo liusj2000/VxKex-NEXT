@@ -4580,6 +4580,11 @@ NTSYSAPI NTSTATUS NTAPI RtlSetSaclSecurityDescriptor(
 	IN		PACL					Sacl OPTIONAL,
 	IN		BOOLEAN					SaclDefaulted);
 
+NTSYSAPI NTSTATUS NTAPI RtlConvertSidToUnicodeString(
+	OUT	PUNICODE_STRING	UnicodeString,
+	IN	PSID			Sid,
+	IN	BOOLEAN			AllocateDestinationString);
+
 NTSYSAPI BOOLEAN NTAPI RtlValidSid(
 	IN	PSID	Sid);
 

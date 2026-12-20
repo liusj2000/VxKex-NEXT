@@ -308,5 +308,6 @@ Get-ChildItem $env:TEMP -Force -Filter ".bun-*" | Sort-Object LastWriteTime -Des
 | 2026-11-01 | Bun 运行时（Claude Code 原生版、OpenCode） | C + D | `MSG_PUSH_IMMEDIATE`、`SIO_TCP_INITIAL_RTO`；`wsock32` 绕过 | `KxNet\winsock.c`、`KexDll\dllrewrt.c` | [`VxKex-NEXT修复Bun网络兼容性设计方案-20261101.md`](VxKex-NEXT修复Bun网络兼容性设计方案-20261101.md) |
 | 2026-11-13（2026-11-14 验收） | OpenCode 2.3.0 渲染库 | A | `NtSetInformationVirtualMemory` | `KexDll\ntvmem.c`、`kxnt.def` | [`OpenCode-2.3.0升级后error-code-127原因分析与修复方案-20261113.md`](OpenCode-2.3.0升级后error-code-127原因分析与修复方案-20261113.md) |
 | 2026-12-20（已验收） | Codex 26.1215.41732（`codex.exe`、`codex-voice-host.exe`） | A | `mmdevapi.dll!ActivateAudioInterfaceAsync` | `KexDll\redirects.h`、`KxMi\mmdevapi.c`、`forwards.c`、`kxmi.def` | [`Codex-26.1215升级后mmdevapi缺失ActivateAudioInterfaceAsync原因分析与修复方案-20261220.md`](Codex-26.1215升级后mmdevapi缺失ActivateAudioInterfaceAsync原因分析与修复方案-20261220.md) |
+| 2026-12-20（已验收） | Claude Code 2.1.353（`claude.exe`） | A | `kernel32.dll!GetAppContainerNamedObjectPath` | `KxBase\security.c`、`kxbase.def` | [工作区信任检查失败原因与修复](ClaudeCode-2.1.353工作区信任检查失败原因与修复-20261220.md) |
 
 以后每处理一例，在这张表里加一行。

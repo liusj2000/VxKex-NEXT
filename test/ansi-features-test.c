@@ -543,6 +543,95 @@ static void RunTest10(void)
     CloseHandle(handler.DoneEvent);
 }
 
+static void RunTest11(HMODULE dll)
+{
+    typedef BOOL (WINAPI *PFN_GET_PATH)(HANDLE, PSID, ULONG, LPWSTR, PULONG);
+    PFN_GET_PATH getPath;
+    static const WCHAR expected[] = L"AppContainerNamedObjects\\S-1-15-2-1-2-3-4-5-6-4294967295";
+    static const WCHAR child[] = L"AppContainerNamedObjects\\S-1-15-2-1-2-3-4-5-6-4294967295-8-9-10-11";
+    struct {
+        BYTE revision, count;
+        SID_IDENTIFIER_AUTHORITY authority;
+        DWORD rid[12];
+    } package = {1, 8, {0, 0, 0, 0, 0, 15}, {2, 1, 2, 3, 4, 5, 6, MAXDWORD, 8, 9, 10, 11}};
+    WCHAR path[256] = L"X";
+    HANDLE token = NULL;
+    ULONG length = 123;
+    BOOL result;
+    DWORD error;
+
+    printf("\n--- Test 11: GetAppContainerNamedObjectPath (Claude Code) ---\n");
+    getPath = (PFN_GET_PATH)GetProcAddress(dll, "GetAppContainerNamedObjectPath");
+    CHECK(getPath != NULL);
+    if (!getPath) {
+        return;
+    }
+
+    SetLastError(ERROR_SUCCESS);
+    result = getPath(NULL, NULL, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == 4250 /* ERROR_NOT_APPCONTAINER */);
+    CHECK(length == 0);
+
+    length = 123;
+    SetLastError(ERROR_SUCCESS);
+    result = getPath(NULL, NULL, ARRAYSIZE(path), path, &length);
+    error = GetLastError();
+    CHECK(!result && error == 4250 /* ERROR_NOT_APPCONTAINER */);
+    CHECK(length == 0 && path[0] == L'X' && path[1] == 0);
+
+    SetLastError(ERROR_SUCCESS);
+    result = getPath(NULL, NULL, 0, NULL, NULL);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INVALID_PARAMETER);
+
+    CHECK(OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token));
+    if (token) {
+        result = getPath(token, NULL, ARRAYSIZE(path), path, &length);
+        error = GetLastError();
+        CHECK(!result && error == 4250 && length == 0);
+        result = getPath(token, &package, 0, NULL, &length);
+        error = GetLastError();
+        CHECK(!result && error == ERROR_INVALID_PARAMETER);
+        CHECK(CloseHandle(token));
+    }
+
+    result = getPath((HANDLE)(ULONG_PTR)0x12345678, NULL, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INVALID_HANDLE);
+    result = getPath(NULL, &package, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INSUFFICIENT_BUFFER);
+    CHECK(length == ARRAYSIZE(expected));
+    result = getPath(NULL, &package, ARRAYSIZE(expected) - 1, path, &length);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INSUFFICIENT_BUFFER && length == ARRAYSIZE(expected));
+    CHECK(path[0] == L'X' && path[1] == 0);
+
+    path[ARRAYSIZE(expected)] = L'!';
+    result = getPath(NULL, &package, ARRAYSIZE(expected), path, &length);
+    CHECK(result && length == ARRAYSIZE(expected));
+    CHECK(!memcmp(path, expected, sizeof(expected)) && path[ARRAYSIZE(expected)] == L'!');
+    package.count = 12;
+    result = getPath(NULL, &package, ARRAYSIZE(path), path, &length);
+    CHECK(result && length == ARRAYSIZE(child) && !memcmp(path, child, sizeof(child)));
+
+    package.count = 2;
+    result = getPath(NULL, &package, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == 4253 /* ERROR_INVALID_PACKAGE_SID_LENGTH */ && length == 0);
+    package.count = 8;
+    package.rid[0] = 3;
+    result = getPath(NULL, &package, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INVALID_SID);
+    package.rid[0] = 2;
+    package.authority.Value[5] = 5;
+    result = getPath(NULL, &package, 0, NULL, &length);
+    error = GetLastError();
+    CHECK(!result && error == ERROR_INVALID_SID);
+}
+
 int main(void)
 {
     HMODULE dll;
@@ -795,6 +884,8 @@ int main(void)
     RunTest9();
 
     RunTest10();
+
+    RunTest11(dll);
 
     printf("\n=== SUMMARY ===\n");
     if (failures == 0) {
