@@ -309,6 +309,240 @@ static void RunTest9(void)
     }
 }
 
+//
+// Test 10: ActivateAudioInterfaceAsync exported through KxMi (Codex 26.1215).
+//
+static const GUID T10_IID_IUnknown = {
+    0x00000000, 0x0000, 0x0000, { 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46 }
+};
+static const GUID T10_IID_IAgileObject = {
+    0x94EA2B94, 0xE9CC, 0x49E0, { 0xC0, 0xFF, 0xEE, 0x64, 0xCA, 0x8F, 0x5B, 0x90 }
+};
+static const GUID T10_IID_IActivateAudioInterfaceAsyncOperation = {
+    0x72A22D78, 0xCDE4, 0x431D, { 0xB8, 0xCC, 0x84, 0x3A, 0x71, 0x19, 0x9B, 0x6D }
+};
+static const GUID T10_IID_IAudioClient = {
+    0x1CB9AD4C, 0xDBFA, 0x4C32, { 0xB1, 0x78, 0xC2, 0xF5, 0x68, 0xA7, 0x03, 0xB2 }
+};
+static const GUID T10_IID_Dummy = {
+    0xDEADBEEF, 0x1234, 0x5678, { 0x90, 0xAB, 0xCD, 0xEF, 0x12, 0x34, 0x56, 0x78 }
+};
+
+typedef struct T10_IUNKNOWN T10_IUNKNOWN;
+typedef struct T10_IUNKNOWN_VTBL {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(T10_IUNKNOWN *, const GUID *, PVOID *);
+    ULONG (STDMETHODCALLTYPE *AddRef)(T10_IUNKNOWN *);
+    ULONG (STDMETHODCALLTYPE *Release)(T10_IUNKNOWN *);
+} T10_IUNKNOWN_VTBL;
+struct T10_IUNKNOWN {
+    const T10_IUNKNOWN_VTBL *lpVtbl;
+};
+
+typedef struct T10_ASYNC_OP T10_ASYNC_OP;
+typedef struct T10_ASYNC_OP_VTBL {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(T10_ASYNC_OP *, const GUID *, PVOID *);
+    ULONG (STDMETHODCALLTYPE *AddRef)(T10_ASYNC_OP *);
+    ULONG (STDMETHODCALLTYPE *Release)(T10_ASYNC_OP *);
+    HRESULT (STDMETHODCALLTYPE *GetActivateResult)(T10_ASYNC_OP *, HRESULT *, T10_IUNKNOWN **);
+} T10_ASYNC_OP_VTBL;
+struct T10_ASYNC_OP {
+    const T10_ASYNC_OP_VTBL *lpVtbl;
+};
+
+typedef struct T10_COMPLETION_HANDLER T10_COMPLETION_HANDLER;
+typedef struct T10_COMPLETION_HANDLER_VTBL {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(T10_COMPLETION_HANDLER *, const GUID *, PVOID *);
+    ULONG (STDMETHODCALLTYPE *AddRef)(T10_COMPLETION_HANDLER *);
+    ULONG (STDMETHODCALLTYPE *Release)(T10_COMPLETION_HANDLER *);
+    HRESULT (STDMETHODCALLTYPE *ActivateCompleted)(T10_COMPLETION_HANDLER *, T10_ASYNC_OP *);
+} T10_COMPLETION_HANDLER_VTBL;
+struct T10_COMPLETION_HANDLER {
+    const T10_COMPLETION_HANDLER_VTBL *lpVtbl;
+    volatile LONG RefCount;
+    HANDLE DoneEvent;
+    LONG CallbackCalled;
+    HRESULT GetResultHr;
+    HRESULT ActivateHr;
+    T10_IUNKNOWN *ActivatedInterface;
+};
+
+typedef HRESULT (WINAPI *PFN_ACTIVATEAUDIOINTERFACEASYNC)(
+    LPCWSTR, const GUID *, PVOID, T10_COMPLETION_HANDLER *, T10_ASYNC_OP **);
+
+static HRESULT STDMETHODCALLTYPE T10_Handler_QI(
+    T10_COMPLETION_HANDLER *This, const GUID *riid, PVOID *ppv)
+{
+    if (!ppv) return E_POINTER;
+    *ppv = NULL;
+    if (!riid) return E_INVALIDARG;
+    if (memcmp(riid, &T10_IID_IUnknown, sizeof(GUID)) == 0 ||
+        memcmp(riid, &T10_IID_IAgileObject, sizeof(GUID)) == 0) {
+        *ppv = This;
+        InterlockedIncrement(&This->RefCount);
+        return S_OK;
+    }
+    return E_NOINTERFACE;
+}
+
+static ULONG STDMETHODCALLTYPE T10_Handler_AddRef(T10_COMPLETION_HANDLER *This)
+{
+    return (ULONG) InterlockedIncrement(&This->RefCount);
+}
+
+static ULONG STDMETHODCALLTYPE T10_Handler_Release(T10_COMPLETION_HANDLER *This)
+{
+    return (ULONG) InterlockedDecrement(&This->RefCount);
+}
+
+static HRESULT STDMETHODCALLTYPE T10_Handler_ActivateCompleted(
+    T10_COMPLETION_HANDLER *This, T10_ASYNC_OP *Op)
+{
+    InterlockedIncrement(&This->CallbackCalled);
+    This->GetResultHr = Op->lpVtbl->GetActivateResult(Op, &This->ActivateHr, &This->ActivatedInterface);
+    SetEvent(This->DoneEvent);
+    return S_OK;
+}
+
+static const T10_COMPLETION_HANDLER_VTBL g_T10HandlerVtbl = {
+    T10_Handler_QI,
+    T10_Handler_AddRef,
+    T10_Handler_Release,
+    T10_Handler_ActivateCompleted
+};
+
+static void T10_ResetHandler(T10_COMPLETION_HANDLER *h)
+{
+    if (h->ActivatedInterface) {
+        h->ActivatedInterface->lpVtbl->Release(h->ActivatedInterface);
+        h->ActivatedInterface = NULL;
+    }
+    h->CallbackCalled = 0;
+    h->GetResultHr = E_FAIL;
+    h->ActivateHr = E_FAIL;
+    ResetEvent(h->DoneEvent);
+}
+
+static void RunTest10(void)
+{
+    HMODULE kxmi;
+    WCHAR modpath[MAX_PATH];
+    PFN_ACTIVATEAUDIOINTERFACEASYNC pActivate;
+    FARPROC pDllGetClassObject;
+    T10_COMPLETION_HANDLER handler;
+    T10_ASYNC_OP *op = NULL;
+    PVOID qiObj = NULL;
+    HRESULT hr;
+    DWORD waitRc;
+
+    printf("\n--- Test 10: ActivateAudioInterfaceAsync via KxMi (Codex 26.1215) ---\n");
+
+    kxmi = GetModuleHandleW(L"KxMi.dll");
+    CHECK(kxmi != NULL);
+    if (!kxmi) {
+        return;
+    }
+
+    GetModuleFileNameW(kxmi, modpath, MAX_PATH);
+    wprintf(L"KxMi in use: %s\n", modpath);
+    CHECK(_wcsicmp(modpath, L"D:\\project\\VxKex-NEXT\\x64\\Release\\KxMi.dll") == 0);
+
+    pActivate = (PFN_ACTIVATEAUDIOINTERFACEASYNC) GetProcAddress(kxmi, "ActivateAudioInterfaceAsync");
+    pDllGetClassObject = GetProcAddress(kxmi, "DllGetClassObject");
+    CHECK(pActivate != NULL);
+    CHECK(pDllGetClassObject != NULL);
+    if (!pActivate) {
+        return;
+    }
+
+    ZeroMemory(&handler, sizeof(handler));
+    handler.lpVtbl = &g_T10HandlerVtbl;
+    handler.RefCount = 1;
+    handler.DoneEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    CHECK(handler.DoneEvent != NULL);
+    if (!handler.DoneEvent) {
+        return;
+    }
+
+    // Argument validation
+    hr = pActivate(L"{E6327CAD-DCEC-4949-AE8A-991E976A79D2}", &T10_IID_IAudioClient, NULL, &handler, NULL);
+    CHECK(hr == E_POINTER);
+
+    op = (T10_ASYNC_OP *) (ULONG_PTR) 0x1;
+    hr = pActivate(NULL, &T10_IID_IAudioClient, NULL, &handler, &op);
+    CHECK(hr == E_INVALIDARG && op == NULL);
+
+    op = (T10_ASYNC_OP *) (ULONG_PTR) 0x1;
+    hr = pActivate(L"{E6327CAD-DCEC-4949-AE8A-991E976A79D2}", NULL, NULL, &handler, &op);
+    CHECK(hr == E_INVALIDARG && op == NULL);
+
+    op = (T10_ASYNC_OP *) (ULONG_PTR) 0x1;
+    hr = pActivate(L"{E6327CAD-DCEC-4949-AE8A-991E976A79D2}", &T10_IID_IAudioClient, NULL, NULL, &op);
+    CHECK(hr == E_INVALIDARG && op == NULL);
+
+    // Process loopback is Win10+ only
+    op = (T10_ASYNC_OP *) (ULONG_PTR) 0x1;
+    hr = pActivate(L"VAD\\Process_Loopback", &T10_IID_IAudioClient, NULL, &handler, &op);
+    CHECK(hr == E_NOTIMPL && op == NULL);
+
+    // Case A: non-existent endpoint ID
+    T10_ResetHandler(&handler);
+    op = NULL;
+    hr = pActivate(L"{0.0.0.00000000}.{00000000-0000-0000-0000-000000000000}", &T10_IID_IAudioClient, NULL, &handler, &op);
+    CHECK(hr == S_OK && op != NULL);
+    if (SUCCEEDED(hr) && op) {
+        waitRc = WaitForSingleObject(handler.DoneEvent, 5000);
+        CHECK(waitRc == WAIT_OBJECT_0);
+        CHECK(handler.CallbackCalled == 1);
+        CHECK(handler.GetResultHr == S_OK);
+        CHECK(FAILED(handler.ActivateHr) && handler.ActivatedInterface == NULL);
+        printf("Case A (missing endpoint): GetResultHr=0x%08lX ActivateHr=0x%08lX\n",
+               (ULONG) handler.GetResultHr, (ULONG) handler.ActivateHr);
+
+        qiObj = NULL;
+        CHECK(op->lpVtbl->QueryInterface(op, &T10_IID_IUnknown, &qiObj) == S_OK && qiObj != NULL);
+        if (qiObj) ((T10_IUNKNOWN *) qiObj)->lpVtbl->Release((T10_IUNKNOWN *) qiObj);
+
+        qiObj = NULL;
+        CHECK(op->lpVtbl->QueryInterface(op, &T10_IID_IActivateAudioInterfaceAsyncOperation, &qiObj) == S_OK && qiObj != NULL);
+        if (qiObj) ((T10_IUNKNOWN *) qiObj)->lpVtbl->Release((T10_IUNKNOWN *) qiObj);
+
+        qiObj = NULL;
+        CHECK(op->lpVtbl->QueryInterface(op, &T10_IID_IAgileObject, &qiObj) == S_OK && qiObj != NULL);
+        if (qiObj) ((T10_IUNKNOWN *) qiObj)->lpVtbl->Release((T10_IUNKNOWN *) qiObj);
+
+        qiObj = (PVOID) (ULONG_PTR) 0x1;
+        CHECK(op->lpVtbl->QueryInterface(op, &T10_IID_Dummy, &qiObj) == E_NOINTERFACE && qiObj == NULL);
+
+        op->lpVtbl->Release(op);
+        op = NULL;
+    }
+
+    // Case B: DEVINTERFACE_AUDIO_RENDER default console endpoint
+    T10_ResetHandler(&handler);
+    op = NULL;
+    hr = pActivate(L"{E6327CAD-DCEC-4949-AE8A-991E976A79D2}", &T10_IID_IAudioClient, NULL, &handler, &op);
+    CHECK(hr == S_OK && op != NULL);
+    if (SUCCEEDED(hr) && op) {
+        waitRc = WaitForSingleObject(handler.DoneEvent, 5000);
+        CHECK(waitRc == WAIT_OBJECT_0);
+        CHECK(handler.CallbackCalled == 1);
+        CHECK(handler.GetResultHr == S_OK);
+        printf("Case B (default render): GetResultHr=0x%08lX ActivateHr=0x%08lX Interface=%p\n",
+               (ULONG) handler.GetResultHr, (ULONG) handler.ActivateHr, handler.ActivatedInterface);
+        CHECK((SUCCEEDED(handler.ActivateHr) && handler.ActivatedInterface != NULL) ||
+              (handler.ActivateHr == HRESULT_FROM_WIN32(ERROR_NOT_FOUND) && handler.ActivatedInterface == NULL));
+
+        if (handler.ActivatedInterface) {
+            handler.ActivatedInterface->lpVtbl->Release(handler.ActivatedInterface);
+            handler.ActivatedInterface = NULL;
+        }
+        op->lpVtbl->Release(op);
+        op = NULL;
+    }
+
+    CloseHandle(handler.DoneEvent);
+}
+
 int main(void)
 {
     HMODULE dll;
@@ -559,6 +793,8 @@ int main(void)
     RunTest8(dll, conout, setmode, write_a, mode);
 
     RunTest9();
+
+    RunTest10();
 
     printf("\n=== SUMMARY ===\n");
     if (failures == 0) {

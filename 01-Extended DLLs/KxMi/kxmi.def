@@ -1,5 +1,8 @@
 LIBRARY KxMi
 EXPORTS
+	;; mmdevapi.c
+	ActivateAudioInterfaceAsync
+
 	;; powrprof.c
 	PowerDeterminePlatformRoleEx
 	PowerRegisterSuspendResumeNotification

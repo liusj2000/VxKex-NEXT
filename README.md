@@ -17,7 +17,8 @@
 ### 2. 现代 AI 插件与 API 集成适配（Codex / Antigravity / Copilot 等）
 - **解决 0xc0000139 符号缺失崩溃**：
   - 在 `KxNt` 中实现并导出 `IsApiSetImplemented`，解决现代 Rust / C++ 运行时在初始化阶段查询 ApiSet 导致的启动崩溃；
-  - 在 `KxBase` 中实现并导出 `DeriveCapabilitySidsFromName`，支持 Windows 现代应用容器及沙箱权限派生。
+  - 在 `KxBase` 中实现并导出 `DeriveCapabilitySidsFromName`，支持 Windows 现代应用容器及沙箱权限派生；
+  - 在 `KexDll/redirects.h` 中新增 `mmdevapi -> kxmi` 重定向，并在 `KxMi` 中基于 Win7 原生 WASAPI 异步实现 `ActivateAudioInterfaceAsync`（完整保留 Win7 `mmdevapi.dll` 原有 18 项导出，`VAD\Process_Loopback` 如实返回 `E_NOTIMPL`），解决 Codex `26.1215+`（Rust `cpal` WASAPI）启动崩溃。
 - **现代化安装包与无边框 DWM 契约修复**：
   - 排查并优化 32 位（x86）NSIS 安装器向导与现代 DWM 样式（如 `DwmSetWindowAttribute` / `DwmExtendFrameIntoClientArea`）在 Win7 下的降级处理；
   - 修正 VxKex 注入时序对 `IsWindowVisible` 窗口判定造成的冲突，使 DeepSeek Harness 等现代 Electron 44+ 应用及安装引导在 Win7 下平稳运行。
@@ -50,7 +51,7 @@
 | :--- | :--- | :--- |
 | **VS Code** | **1.107.1**（win32-x64 便携版） | 内嵌 **Electron 39.2.3**，开启 VxKex Win10 伪装后全界面与扩展主机正常运行 |
 | **Node.js** | **v22.18.10**（VS Code 内置）<br>支持独立 **Node.js 18.x ~ 22.x** | 配合 KxBase ConPTY 桥接，支持伪终端子进程无损创建与管道重定向 |
-| **OpenAI Codex / ChatGPT** | `openai.chatgpt-26.1007.21434-win32-x64` | ✔️ **完全兼容**。内置 `codex.exe 0.162.0-alpha.17.2`（Rust），补齐 ApiSet 与安全能力 SID 后 100% 正常运行与登录 |
+| **OpenAI Codex / ChatGPT** | `openai.chatgpt-26.1215.41732-win32-x64` | ✔️ **完全兼容**。补齐 ApiSet、安全能力 SID 及 `mmdevapi!ActivateAudioInterfaceAsync`（基于 Win7 WASAPI 异步实现）后，新版扩展与后端正常运行 |
 | **Google Antigravity** | `google.google-antigravity-1.8.0` | ✔️ **完全兼容**。完整支持代理环境下通信与双向工作区协作 |
 | **GitHub Copilot & Chat** | `github.copilot-1.388.0`<br>`github.copilot-chat-0.36.2` | ✔️ **完全兼容**。官方代码补全与对话助手，支持实时生成与流式对话 |
 | **Claude Dev / Roo Code** | `saoudrizwan.claude-dev-4.1.25` | ✔️ **完全兼容**。现代自主代码生成与 Agent 插件，完全兼容 |
@@ -132,6 +133,6 @@ Remove-Module PSReadLine -ErrorAction SilentlyContinue
 
 1. 从 [Releases 页面](../../releases) 下载最新的安装包：
    - **`KexSetup_Release.exe`**
-   - SHA256: `E89EC8B81D1853BC405DA517C429349DD0E0B1F3405BF7E490D767E925832E43`（2026-11-14 构建，含 OpenCode 2.3.0 渲染库所需的 `NtSetInformationVirtualMemory` 导出）
+   - SHA256: `7D6C9AF7B5919CCC1C7518E84D9EE07EA6C79D6B0D386CDF42AE19952F477716`（2026-12-20 构建，新增 `mmdevapi -> kxmi` 重定向及基于 Win7 WASAPI 的 `ActivateAudioInterfaceAsync` 异步实现，支持 Codex `26.1215+`）
 2. 运行安装程序完成 VxKex NEXT 安装与扩展 DLL 注册；
 3. 右键点击目标现代应用程序（如 `Code.exe`、`codex.exe` 等），在「属性」中切换到 **VxKex** 选项卡，勾选“为此程序启用 VxKex NEXT”，并选择伪装为 **Windows 10** 即可。

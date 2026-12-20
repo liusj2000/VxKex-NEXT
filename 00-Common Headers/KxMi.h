@@ -32,3 +32,26 @@ KXMIAPI ULONG WINAPI PowerRegisterSuspendResumeNotification(
 
 KXMIAPI ULONG WINAPI PowerUnregisterSuspendResumeNotification(
 	IN OUT	HPOWERNOTIFY	RegistrationHandle);
+
+//
+// mmdevapi.c
+//
+
+#ifndef __IActivateAudioInterfaceAsyncOperation_FWD_DEFINED__
+#define __IActivateAudioInterfaceAsyncOperation_FWD_DEFINED__
+typedef struct IActivateAudioInterfaceAsyncOperation IActivateAudioInterfaceAsyncOperation;
+#endif
+
+#ifndef __IActivateAudioInterfaceCompletionHandler_FWD_DEFINED__
+#define __IActivateAudioInterfaceCompletionHandler_FWD_DEFINED__
+typedef struct IActivateAudioInterfaceCompletionHandler IActivateAudioInterfaceCompletionHandler;
+#endif
+
+struct tagPROPVARIANT;
+
+KXMIAPI HRESULT WINAPI ActivateAudioInterfaceAsync(
+	IN	PCWSTR										DeviceInterfacePath,
+	IN	const GUID									*RefIID,
+	IN	struct tagPROPVARIANT						*ActivationParams OPTIONAL,
+	IN	IActivateAudioInterfaceCompletionHandler	*CompletionHandler,
+	OUT	IActivateAudioInterfaceAsyncOperation		**ActivationOperation);
