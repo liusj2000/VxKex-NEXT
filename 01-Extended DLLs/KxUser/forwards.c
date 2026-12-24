@@ -4569,3 +4569,6 @@
 #pragma comment(linker, "/EXPORT:SHExpandEnvironmentStringsW=shlwapi.#460,@460")
 
 #endif
+
+// SHCORE functions which are implemented by KxCom
+#pragma comment(linker, "/EXPORT:CreateRandomAccessStreamOnFile=KxCom.CreateRandomAccessStreamOnFile")

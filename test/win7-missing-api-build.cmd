@@ -47,7 +47,7 @@ goto test
 "%MSB%" VxKex.sln %OPTS% < nul > "%OUT%\build-%2.log" 2>&1
 if errorlevel 1 exit /b 1
 :test
-cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\test-%2.obj" /Fe"%OUT%\test-%2.exe" test\win7-missing-api-test.c user32.lib advapi32.lib > "%OUT%\compile-%2.log" 2>&1
+cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\test-%2.obj" /Fe"%OUT%\test-%2.exe" test\win7-missing-api-test.c user32.lib advapi32.lib ole32.lib uuid.lib > "%OUT%\compile-%2.log" 2>&1
 if errorlevel 1 exit /b 1
 "%OUT%\test-%2.exe" %3 > "%OUT%\test-%2.log" 2>&1
 > "%OUT%\test-%2.exit" echo %errorlevel%

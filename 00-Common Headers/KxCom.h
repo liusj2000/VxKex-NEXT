@@ -17,6 +17,10 @@
 #define E_STRING_NOT_NULL_TERMINATED	((HRESULT) 0x80000017L)
 #define E_BOUNDS						((HRESULT) 0x8000000BL)
 #define HRESULT_ARITHMETIC_OVERFLOW		((HRESULT) 0x80070216L)
+#define E_ILLEGAL_STATE_CHANGE			((HRESULT) 0x8000000DL)
+#define E_ILLEGAL_METHOD_CALL			((HRESULT) 0x8000000EL)
+#define RO_E_CLOSED						((HRESULT) 0x80000013L)
+#define E_ILLEGAL_DELEGATE_ASSIGNMENT	((HRESULT) 0x80000018L)
 
 #define WRHF_STRING_BUFFER_MAGIC						0xF8B1A8BE
 
@@ -150,6 +154,39 @@ DEFINE_GUID(IID_IUriRuntimeClass, 0x9E365E57, 0x48B2, 0x4160, 0x95, 0x6F, 0xC7, 
 // {277151C3-9E3E-42F6-91A4-5DFDEB232451}
 DEFINE_GUID(IID_ILauncherStatics, 0x277151C3, 0x9E3E, 0x42F6, 0x91, 0xA4, 0x5D, 0xFD, 0xEB, 0x23, 0x24, 0x51);
 
+// {00000036-0000-0000-C000-000000000046}
+DEFINE_GUID(IID_IRtAsyncInfo, 0x00000036, 0x0000, 0x0000, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46);
+
+// {30D5A829-7FA4-4026-83BB-D75BAE4EA99E}
+DEFINE_GUID(IID_IClosable, 0x30D5A829, 0x7FA4, 0x4026, 0x83, 0xBB, 0xD7, 0x5B, 0xAE, 0x4E, 0xA9, 0x9E);
+
+// {905A0FE0-BC53-11DF-8C49-001E4FC686DA}
+DEFINE_GUID(IID_IBuffer, 0x905A0FE0, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
+
+// {905A0FEF-BC53-11DF-8C49-001E4FC686DA}
+DEFINE_GUID(IID_IBufferByteAccess, 0x905A0FEF, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
+
+// {905A0FE1-BC53-11DF-8C49-001E4FC686DA}
+DEFINE_GUID(IID_IRandomAccessStream, 0x905A0FE1, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
+
+// {905A0FE2-BC53-11DF-8C49-001E4FC686DA}
+DEFINE_GUID(IID_IInputStream, 0x905A0FE2, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
+
+// {905A0FE6-BC53-11DF-8C49-001E4FC686DA}
+DEFINE_GUID(IID_IOutputStream, 0x905A0FE6, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
+
+// IAsyncOperationWithProgress<IBuffer, UINT32>
+// {D26B2819-897F-5C7D-84D6-56D796561431}
+DEFINE_GUID(IID_IAsyncOperationWithProgress_IBuffer_UINT32, 0xD26B2819, 0x897F, 0x5C7D, 0x84, 0xD6, 0x56, 0xD7, 0x96, 0x56, 0x14, 0x31);
+
+// IAsyncOperationWithProgress<UINT32, UINT32>
+// {ECCB574A-C684-5572-A679-6B0842CFB57F}
+DEFINE_GUID(IID_IAsyncOperationWithProgress_UINT32_UINT32, 0xECCB574A, 0xC684, 0x5572, 0xA6, 0x79, 0x6B, 0x08, 0x42, 0xCF, 0xB5, 0x7F);
+
+// IAsyncOperation<boolean>
+// {CDB5EFB3-5788-509D-9BE1-71CCB8A3362A}
+DEFINE_GUID(IID_IAsyncOperation_boolean, 0xCDB5EFB3, 0x5788, 0x509D, 0x9B, 0xE1, 0x71, 0xCC, 0xB8, 0xA3, 0x36, 0x2A);
+
 typedef struct _IInspectable IInspectable;
 
 typedef struct _IInspectableVtbl {
@@ -167,6 +204,120 @@ typedef struct _IInspectableVtbl {
 typedef struct _IInspectable {
 	IInspectableVtbl *lpVtbl;
 } IInspectable;
+
+//
+// Windows Runtime interfaces for asynchronous operations and streams.
+//
+// The "Rt" prefix is there because the Windows 7 SDK contains an unrelated
+// interface called IAsyncOperation. Windows Runtime booleans are 1 byte long.
+//
+
+#define KEX_INSPECTABLE_METHODS(Interface) \
+	HRESULT (STDMETHODCALLTYPE *QueryInterface)(Interface *, REFIID, PPVOID); \
+	ULONG (STDMETHODCALLTYPE *AddRef)(Interface *); \
+	ULONG (STDMETHODCALLTYPE *Release)(Interface *); \
+	HRESULT (STDMETHODCALLTYPE *GetIids)(Interface *, PULONG, IID **); \
+	HRESULT (STDMETHODCALLTYPE *GetRuntimeClassName)(Interface *, HSTRING *); \
+	HRESULT (STDMETHODCALLTYPE *GetTrustLevel)(Interface *, TrustLevel *)
+
+#define KEX_DECLARE_INTERFACE(Interface) \
+	typedef struct _##Interface##Vtbl Interface##Vtbl; \
+	typedef struct _##Interface { CONST Interface##Vtbl *lpVtbl; } Interface
+
+typedef enum _RtAsyncStatus {
+	RtAsyncStatusStarted	= 0,
+	RtAsyncStatusCompleted	= 1,
+	RtAsyncStatusCanceled	= 2,
+	RtAsyncStatusError		= 3
+} RtAsyncStatus;
+
+KEX_DECLARE_INTERFACE(IRtAsyncInfo);
+KEX_DECLARE_INTERFACE(IRtAsyncHandler);
+KEX_DECLARE_INTERFACE(IRtAsyncOperation);
+KEX_DECLARE_INTERFACE(IRtAsyncOperationWithProgress);
+KEX_DECLARE_INTERFACE(IClosable);
+KEX_DECLARE_INTERFACE(IBuffer);
+KEX_DECLARE_INTERFACE(IBufferByteAccess);
+KEX_DECLARE_INTERFACE(IInputStream);
+KEX_DECLARE_INTERFACE(IOutputStream);
+KEX_DECLARE_INTERFACE(IRandomAccessStream);
+
+struct _IRtAsyncInfoVtbl {
+	KEX_INSPECTABLE_METHODS(IRtAsyncInfo);
+	HRESULT (STDMETHODCALLTYPE *get_Id)(IRtAsyncInfo *, PULONG);
+	HRESULT (STDMETHODCALLTYPE *get_Status)(IRtAsyncInfo *, RtAsyncStatus *);
+	HRESULT (STDMETHODCALLTYPE *get_ErrorCode)(IRtAsyncInfo *, HRESULT *);
+	HRESULT (STDMETHODCALLTYPE *Cancel)(IRtAsyncInfo *);
+	HRESULT (STDMETHODCALLTYPE *Close)(IRtAsyncInfo *);
+};
+
+// Covers both the completion delegates, for which Value is an RtAsyncStatus,
+// and progress delegates whose progress type is UINT32.
+struct _IRtAsyncHandlerVtbl {
+	HRESULT (STDMETHODCALLTYPE *QueryInterface)(IRtAsyncHandler *, REFIID, PPVOID);
+	ULONG (STDMETHODCALLTYPE *AddRef)(IRtAsyncHandler *);
+	ULONG (STDMETHODCALLTYPE *Release)(IRtAsyncHandler *);
+	HRESULT (STDMETHODCALLTYPE *Invoke)(IRtAsyncHandler *, PVOID Operation, ULONG Value);
+};
+
+struct _IRtAsyncOperationVtbl {
+	KEX_INSPECTABLE_METHODS(IRtAsyncOperation);
+	HRESULT (STDMETHODCALLTYPE *put_Completed)(IRtAsyncOperation *, IRtAsyncHandler *);
+	HRESULT (STDMETHODCALLTYPE *get_Completed)(IRtAsyncOperation *, IRtAsyncHandler **);
+	HRESULT (STDMETHODCALLTYPE *GetResults)(IRtAsyncOperation *, PVOID);
+};
+
+struct _IRtAsyncOperationWithProgressVtbl {
+	KEX_INSPECTABLE_METHODS(IRtAsyncOperationWithProgress);
+	HRESULT (STDMETHODCALLTYPE *put_Progress)(IRtAsyncOperationWithProgress *, IRtAsyncHandler *);
+	HRESULT (STDMETHODCALLTYPE *get_Progress)(IRtAsyncOperationWithProgress *, IRtAsyncHandler **);
+	HRESULT (STDMETHODCALLTYPE *put_Completed)(IRtAsyncOperationWithProgress *, IRtAsyncHandler *);
+	HRESULT (STDMETHODCALLTYPE *get_Completed)(IRtAsyncOperationWithProgress *, IRtAsyncHandler **);
+	HRESULT (STDMETHODCALLTYPE *GetResults)(IRtAsyncOperationWithProgress *, PVOID);
+};
+
+struct _IClosableVtbl {
+	KEX_INSPECTABLE_METHODS(IClosable);
+	HRESULT (STDMETHODCALLTYPE *Close)(IClosable *);
+};
+
+struct _IBufferVtbl {
+	KEX_INSPECTABLE_METHODS(IBuffer);
+	HRESULT (STDMETHODCALLTYPE *get_Capacity)(IBuffer *, PULONG);
+	HRESULT (STDMETHODCALLTYPE *get_Length)(IBuffer *, PULONG);
+	HRESULT (STDMETHODCALLTYPE *put_Length)(IBuffer *, ULONG);
+};
+
+struct _IBufferByteAccessVtbl {
+	HRESULT (STDMETHODCALLTYPE *QueryInterface)(IBufferByteAccess *, REFIID, PPVOID);
+	ULONG (STDMETHODCALLTYPE *AddRef)(IBufferByteAccess *);
+	ULONG (STDMETHODCALLTYPE *Release)(IBufferByteAccess *);
+	HRESULT (STDMETHODCALLTYPE *Buffer)(IBufferByteAccess *, PBYTE *);
+};
+
+struct _IInputStreamVtbl {
+	KEX_INSPECTABLE_METHODS(IInputStream);
+	HRESULT (STDMETHODCALLTYPE *ReadAsync)(IInputStream *, IBuffer *, ULONG Count, ULONG Options, IRtAsyncOperationWithProgress **);
+};
+
+struct _IOutputStreamVtbl {
+	KEX_INSPECTABLE_METHODS(IOutputStream);
+	HRESULT (STDMETHODCALLTYPE *WriteAsync)(IOutputStream *, IBuffer *, IRtAsyncOperationWithProgress **);
+	HRESULT (STDMETHODCALLTYPE *FlushAsync)(IOutputStream *, IRtAsyncOperation **);
+};
+
+struct _IRandomAccessStreamVtbl {
+	KEX_INSPECTABLE_METHODS(IRandomAccessStream);
+	HRESULT (STDMETHODCALLTYPE *get_Size)(IRandomAccessStream *, PULONGLONG);
+	HRESULT (STDMETHODCALLTYPE *put_Size)(IRandomAccessStream *, ULONGLONG);
+	HRESULT (STDMETHODCALLTYPE *GetInputStreamAt)(IRandomAccessStream *, ULONGLONG, IInputStream **);
+	HRESULT (STDMETHODCALLTYPE *GetOutputStreamAt)(IRandomAccessStream *, ULONGLONG, IOutputStream **);
+	HRESULT (STDMETHODCALLTYPE *get_Position)(IRandomAccessStream *, PULONGLONG);
+	HRESULT (STDMETHODCALLTYPE *Seek)(IRandomAccessStream *, ULONGLONG);
+	HRESULT (STDMETHODCALLTYPE *CloneStream)(IRandomAccessStream *, IRandomAccessStream **);
+	HRESULT (STDMETHODCALLTYPE *get_CanRead)(IRandomAccessStream *, PBOOLEAN);
+	HRESULT (STDMETHODCALLTYPE *get_CanWrite)(IRandomAccessStream *, PBOOLEAN);
+};
 
 typedef struct _IActivationFactory IActivationFactory;
 
@@ -633,6 +784,71 @@ typedef struct _ILauncherStatics {
 } ILauncherStatics;
 
 extern ILauncherStatics CLauncherStatics;
+
+//
+// async.c
+//
+
+typedef enum _KXCOM_ASYNC_RESULT_TYPE {
+	KxComAsyncResultInterface,
+	KxComAsyncResultUInt32,
+	KxComAsyncResultBoolean
+} TYPEDEF_TYPE_NAME(KXCOM_ASYNC_RESULT_TYPE);
+
+typedef union _KXCOM_ASYNC_RESULT {
+	IUnknown	*Interface;		// a reference is transferred to the operation
+	ULONG		UInt32;
+	BOOLEAN		Boolean;
+} TYPEDEF_TYPE_NAME(KXCOM_ASYNC_RESULT);
+
+typedef struct _KXCOM_ASYNC_OPERATION TYPEDEF_TYPE_NAME(KXCOM_ASYNC_OPERATION);
+
+// Does the actual work. Called on a thread pool thread in the MTA.
+typedef HRESULT (CALLBACK *PKXCOM_ASYNC_WORKER)(
+	IN	PKXCOM_ASYNC_OPERATION	Operation,
+	IN	PVOID					Context,
+	OUT	PKXCOM_ASYNC_RESULT		Result);
+
+// Frees the context.
+typedef VOID (CALLBACK *PKXCOM_ASYNC_CLEANUP)(
+	IN	PVOID					Context);
+
+typedef struct _KXCOM_ASYNC_DESCRIPTION {
+	CONST IID					*OperationIid;
+	PCWSTR						RuntimeClassName;	// must be a string constant
+	KXCOM_ASYNC_RESULT_TYPE		ResultType;
+	BOOLEAN						HasProgress;		// IAsyncOperationWithProgress<T, UINT32>
+	PKXCOM_ASYNC_WORKER			Worker;
+	PKXCOM_ASYNC_CLEANUP		Cleanup;
+} TYPEDEF_TYPE_NAME(KXCOM_ASYNC_DESCRIPTION);
+typedef CONST KXCOM_ASYNC_DESCRIPTION *PCKXCOM_ASYNC_DESCRIPTION_;
+
+KXCOMAPI HRESULT WINAPI KxComStartAsyncOperation(
+	IN	PCKXCOM_ASYNC_DESCRIPTION_	Description,
+	IN	PVOID						Context,
+	OUT	PPVOID						OperationInterface);
+
+KXCOMAPI BOOLEAN WINAPI KxComReportAsyncProgress(
+	IN	PKXCOM_ASYNC_OPERATION		Operation,
+	IN	ULONG						Progress);
+
+KXCOMAPI HRESULT WINAPI KxComQueryMarshaler(
+	IN		IUnknown				*Object,
+	IN OUT	IUnknown * VOLATILE		*CachedMarshaler,
+	OUT		PPVOID					Marshaler);
+
+KXCOMAPI HRESULT WINAPI KxComPinModule(
+	VOID);
+
+//
+// rastream.c
+//
+
+KXCOMAPI HRESULT WINAPI CreateRandomAccessStreamOnFile(
+	IN	PCWSTR	FilePath,
+	IN	ULONG	AccessMode,
+	IN	REFIID	RefIID,
+	OUT	PPVOID	Object);
 
 //
 // roinit.c

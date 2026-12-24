@@ -48,6 +48,12 @@
     <ClCompile Include="actfact.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="async.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="rastream.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="uisettings.c">
       <Filter>Source Files</Filter>
     </ClCompile>

@@ -226,6 +226,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="actfact.c" />
+    <ClCompile Include="async.c" />
+    <ClCompile Include="rastream.c" />
     <ClCompile Include="glprstat.c" />
     <ClCompile Include="dllmain.c" />
     <ClCompile Include="firefoxpatch.c" />

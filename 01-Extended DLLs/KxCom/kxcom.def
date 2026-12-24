@@ -51,6 +51,12 @@ EXPORTS
 	CreateDispatcherQueueController
 
 	;;
+	;; rastream.c
+	;;
+
+	CreateRandomAccessStreamOnFile
+
+	;;
 	;; firefoxpatch.c
 	;;
 
