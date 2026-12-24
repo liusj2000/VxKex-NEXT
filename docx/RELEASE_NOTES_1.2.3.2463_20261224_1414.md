@@ -12,7 +12,9 @@
 | `windows.data.pdf.dll` | `PdfCreateRenderer` | 显示和打印 PDF |
 | `comctl32.dll` | `TaskDialog`、`TaskDialogIndirect` | 新式对话框，供没有声明使用第 6 版公共控件的程序调用 |
 
-这些函数都有实际功能，不是只让程序能启动的空函数。PDF 功能还包括 `Windows.Data.Pdf` 的打开、读取和渲染接口，绘制由随安装包附带的 PDFium 完成，因此安装包比上一版大了约 5 MB。
+这些函数都有实际功能，不是只让程序能启动的空函数。PDF 功能还包括 `Windows.Data.Pdf` 的打开、读取和渲染接口。
+
+**为什么附带 PDFium**：Windows 7 没有能解析和绘制 PDF 的系统组件，所以本版附带了 Google 的开源 PDF 引擎 PDFium（Chrome 也用它显示 PDF），由它完成实际绘制。安装包因此比上一版大了约 5 MB。附带的是第三方项目 [pdfium-binaries](https://github.com/bblanchon/pdfium-binaries/releases/tag/chromium%2F8230) 编译好的 162.0.8230.0 版，改名为 `kexpdfium.dll`，以免与其他软件自带的 `pdfium.dll` 混用。本仓库不含 PDFium 源码，源码见 [PDFium 官方仓库](https://pdfium.googlesource.com/pdfium/)的 `chromium/8230` 分支。
 
 ## 没有 3D 加速的电脑
 
