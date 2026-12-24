@@ -31,6 +31,21 @@ set VXKEX_D3D11_WARP_FALLBACK=1
 - PDF 页面的首选缩放比例固定返回 1.0。高对比度设置只保存，不影响绘制结果。
 - 有些程序会先检查 `System32` 里有没有 `windows.data.pdf.dll` 文件，找不到就关闭打印功能。VxKex 不会在 `System32` 里放这个文件，这类程序需要自行调整。
 
+## Windows 补丁（按需下载）
+
+一直正常更新的 Windows 7 通常已经装有这些补丁。在命令提示符中运行 `wmic qfe get HotFixID` 可以查看已安装的补丁，只需下载缺少的。以下文件只适用于 64 位 Windows 7 SP1，请在安装 VxKex 之前安装，并按提示重启。
+
+| 补丁 | 用途 | 是否需要 | 下载 |
+| --- | --- | --- | --- |
+| KB4490628 | 更新 Windows 的补丁安装组件，请先于 KB4474419 安装 | 建议安装 | [9.1 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Windows6.1-KB4490628-x64.msu) |
+| KB4474419 | 识别 SHA-2 数字签名，许多新程序和驱动需要 | 建议安装 | [53.3 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Windows6.1-KB4474419-v3-x64.msu) |
+| KB3063858 | 安全的 DLL 搜索方式，已包含 KB2533623 的功能 | 许多程序需要，安装 VxKex 时会检查 | [1.7 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Windows6.1-KB3063858-x64.msu) |
+| KB2670838 | 平台更新，提供 Direct3D 11.1 等图形组件 | 许多程序需要，安装 VxKex 时会检查；显示和打印 PDF 也要用到 | [11.3 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Windows6.1-KB2670838-x64.msu) |
+| KB2999226 | 通用 C 运行库（UCRT） | 许多程序需要；已装有 Visual C++ 2015-2022 运行库时不必再装 | [1.0 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Windows6.1-KB2999226-x64.win7.msu) |
+| KB3191566 | Windows PowerShell 5.1，需要先安装 .NET Framework 4.5.2 或更高版本 | 可选，VxKex 本身不需要 | [64.9 MB](https://github.com/liusj2000/VxKex-NEXT/releases/download/KexSetup_Release_1.2.3.2463_20261114_1313/Win7AndW2K8R2-KB3191566-x64.msu) |
+
+这些文件存放在 [11 月 14 日版的发布页](https://github.com/liusj2000/VxKex-NEXT/releases/tag/KexSetup_Release_1.2.3.2463_20261114_1313)，也可以在那里一起下载。
+
 ## 下载与安装
 
 从本页 **Assets** 下载 `KexSetup_Release_1.2.3.2463_20261224_1414.exe`，保存工作并退出 VS Code 等正在使用 VxKex 的程序，以管理员身份运行安装包，完成后重启电脑。
