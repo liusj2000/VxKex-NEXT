@@ -129,7 +129,8 @@ Remove-Module PSReadLine -ErrorAction SilentlyContinue
 ## 三、安装与使用
 
 1. 从 [Releases 页面](../../releases) 下载最新的安装包：
-   - **`KexSetup_Release.exe`**
-   - 2026-12-20 21:57 本地验收构建的 SHA256 为 `6D46073BC9BA08CE8C14ABF5378DBDDDA8AA1D771912A47F9272EC094437B3C2`，含 Claude Code 2.1.353 和 Codex 26.1215 的兼容修复。下载其他构建时请以对应发布页的校验值为准。
+   - **`KexSetup_Release_1.2.3.2463_20261224_1414.exe`**（[2026-12-24 版发布页](https://github.com/liusj2000/VxKex-NEXT/releases/tag/KexSetup_Release_1.2.3.2463_20261224_1414)）
+   - SHA256 为 `EDEA6DD02786801A2901BEC180EA39F6165EDDF2439E99E6F0B4BD38754D2879`。本版补上了 13 个 Windows 7 缺失的系统函数，并包含此前对 Claude Code 2.1.353 和 Codex 26.1215 的兼容修复。下载其他版本时，请以对应发布页的校验值为准。
+   - 缺少的 Windows 补丁也可以从该发布页的说明中下载。
 2. 运行安装程序完成 VxKex NEXT 安装与扩展 DLL 注册；
 3. 右键点击目标现代应用程序（如 `Code.exe`、`codex.exe` 等），在「属性」中切换到 **VxKex** 选项卡，勾选“为此程序启用 VxKex NEXT”，并选择伪装为 **Windows 10** 即可。
