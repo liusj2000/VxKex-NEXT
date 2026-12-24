@@ -228,6 +228,7 @@
     <ClCompile Include="console.c" />
     <ClCompile Include="consup.c" />
     <ClCompile Include="critsect.c" />
+    <ClCompile Include="diskinfo.c" />
     <ClCompile Include="dllmain.c" />
     <ClCompile Include="file.c" />
     <ClCompile Include="forwards.c" />

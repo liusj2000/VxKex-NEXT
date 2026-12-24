@@ -15,6 +15,7 @@
 /KexSetup_*.exe
 /backup-*/
 /test/*.log
+/test/win7-missing-api/
 
 # 02-Prebuilt DLLs 下的 x64 目录是仓库内容，必须保留
 !02-Prebuilt DLLs/x64/

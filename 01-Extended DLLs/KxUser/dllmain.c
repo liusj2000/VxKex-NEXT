@@ -38,8 +38,10 @@ BOOL WINAPI DllMain(
 		KexDataInitialize(&KexData);
 		KexLogDebugEvent(L"DllMain called with DLL_PROCESS_ATTACH");
 		InitializeTouchAndPenPoints();
+		InitializeDpiHosting();
 	} else if (Reason == DLL_PROCESS_DETACH) {
 		CleanupTouchAndPenPoints();
+		CleanupDpiHosting();
 	}
 
 	return TRUE;

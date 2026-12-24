@@ -47,6 +47,11 @@ EXPORTS
 	;; misc.c
 	GetOsSafeBootMode
 	GetFirmwareType
+	IsNativeVhdBoot
+
+	;; diskinfo.c
+	GetDiskSpaceInformationA
+	GetDiskSpaceInformationW
 
 	;; geoname.c
 	GetUserDefaultGeoName
@@ -217,6 +222,7 @@ EXPORTS
 	;; security.c
 	CreateWellKnownSid						= Ext_CreateWellKnownSid
 	GetAppContainerNamedObjectPath
+	CheckTokenCapability
 	DeriveCapabilitySidsFromName
 
 	;; verspoof.c

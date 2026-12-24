@@ -57,6 +57,16 @@ HMODULE LoadSystemLibrary(
 	LPCWSTR	FileName);
 
 //
+// scaling.c
+//
+
+VOID InitializeDpiHosting(
+	VOID);
+
+VOID CleanupDpiHosting(
+	VOID);
+
+//
 // pointer.c
 //
 

@@ -563,6 +563,22 @@ typedef enum _FIRMWARE_TYPE {
 	FirmwareTypeMax
 } TYPEDEF_TYPE_NAME(FIRMWARE_TYPE);
 
+typedef struct _DISK_SPACE_INFORMATION {
+	ULONGLONG	ActualTotalAllocationUnits;
+	ULONGLONG	ActualAvailableAllocationUnits;
+	ULONGLONG	ActualPoolUnavailableAllocationUnits;
+	ULONGLONG	CallerTotalAllocationUnits;
+	ULONGLONG	CallerAvailableAllocationUnits;
+	ULONGLONG	CallerPoolUnavailableAllocationUnits;
+	ULONGLONG	UsedAllocationUnits;
+	ULONGLONG	TotalReservedAllocationUnits;
+	ULONGLONG	VolumeStorageReserveAllocationUnits;
+	ULONGLONG	AvailableCommittedAllocationUnits;
+	ULONGLONG	PoolAvailableAllocationUnits;
+	ULONG		SectorsPerAllocationUnit;
+	ULONG		BytesPerSector;
+} TYPEDEF_TYPE_NAME(DISK_SPACE_INFORMATION);
+
 typedef enum _APP_POLICY_WINDOWING_MODEL {
 	AppPolicyWindowingModel_None,
 	AppPolicyWindowingModel_Universal,
@@ -877,6 +893,21 @@ KXBASEAPI BOOL WINAPI GetOsSafeBootMode(
 KXBASEAPI BOOL WINAPI GetFirmwareType(
 	OUT	PFIRMWARE_TYPE	FirmwareType);
 
+KXBASEAPI BOOL WINAPI IsNativeVhdBoot(
+	OUT	PBOOL	NativeVhdBoot);
+
+//
+// diskinfo.c
+//
+
+KXBASEAPI HRESULT WINAPI GetDiskSpaceInformationA(
+	IN	PCSTR					RootPath OPTIONAL,
+	OUT	PDISK_SPACE_INFORMATION	DiskSpaceInfo);
+
+KXBASEAPI HRESULT WINAPI GetDiskSpaceInformationW(
+	IN	PCWSTR					RootPath OPTIONAL,
+	OUT	PDISK_SPACE_INFORMATION	DiskSpaceInfo);
+
 //
 // module.c
 //
@@ -951,6 +982,11 @@ KXBASEAPI BOOL WINAPI GetAppContainerNamedObjectPath(
 	IN	ULONG	ObjectPathLength,
 	OUT	LPWSTR	ObjectPath OPTIONAL,
 	OUT	PULONG	ReturnLength);
+
+KXBASEAPI BOOL WINAPI CheckTokenCapability(
+	IN	HANDLE	TokenHandle OPTIONAL,
+	IN	PSID	CapabilitySidToCheck,
+	OUT	PBOOL	HasCapability);
 
 KXBASEAPI BOOL WINAPI DeriveCapabilitySidsFromName(
 	IN	LPCWSTR	CapName,

@@ -2348,6 +2348,41 @@ typedef struct _FILE_NETWORK_OPEN_INFORMATION {
 	ULONG			FileAttributes;
 } TYPEDEF_TYPE_NAME(FILE_NETWORK_OPEN_INFORMATION);
 
+typedef enum _FS_INFORMATION_CLASS {
+	FileFsVolumeInformation						= 1,
+	FileFsLabelInformation,						// 2
+	FileFsSizeInformation,						// 3
+	FileFsDeviceInformation,					// 4
+	FileFsAttributeInformation,					// 5
+	FileFsControlInformation,					// 6
+	FileFsFullSizeInformation,					// 7
+	FileFsObjectIdInformation,					// 8
+	FileFsDriverPathInformation,				// 9
+	FileFsVolumeFlagsInformation				// 10
+} TYPEDEF_TYPE_NAME(FS_INFORMATION_CLASS);
+
+typedef struct _FILE_FS_SIZE_INFORMATION {
+	LARGE_INTEGER	TotalAllocationUnits;
+	LARGE_INTEGER	AvailableAllocationUnits;
+	ULONG			SectorsPerAllocationUnit;
+	ULONG			BytesPerSector;
+} TYPEDEF_TYPE_NAME(FILE_FS_SIZE_INFORMATION);
+
+typedef struct _FILE_FS_FULL_SIZE_INFORMATION {
+	LARGE_INTEGER	TotalAllocationUnits;
+	LARGE_INTEGER	CallerAvailableAllocationUnits;
+	LARGE_INTEGER	ActualAvailableAllocationUnits;
+	ULONG			SectorsPerAllocationUnit;
+	ULONG			BytesPerSector;
+} TYPEDEF_TYPE_NAME(FILE_FS_FULL_SIZE_INFORMATION);
+
+// NtQuerySystemInformation -> SystemVhdBootInformation
+typedef struct _SYSTEM_VHD_BOOT_INFORMATION {
+	BOOLEAN	OsDiskIsVhd;
+	ULONG	OsVhdFilePathOffset;
+	WCHAR	OsVhdFilePath[ANYSIZE_ARRAY];
+} TYPEDEF_TYPE_NAME(SYSTEM_VHD_BOOT_INFORMATION);
+
 typedef struct _FILE_FULL_EA_INFORMATION {
 	ULONG			NextEntryOffset;
 	UCHAR			Flags;
@@ -3371,6 +3406,13 @@ NTSYSCALLAPI NTSTATUS NTAPI NtWriteFile(
 	IN		ULONG				Length,
 	IN		PLONGLONG			ByteOffset OPTIONAL,
 	IN		PULONG				Key OPTIONAL);
+
+NTSYSCALLAPI NTSTATUS NTAPI NtQueryVolumeInformationFile(
+	IN		HANDLE					FileHandle,
+	OUT		PIO_STATUS_BLOCK		IoStatusBlock,
+	OUT		PVOID					FsInformation,
+	IN		ULONG					Length,
+	IN		FS_INFORMATION_CLASS	FsInformationClass);
 
 NTSYSCALLAPI NTSTATUS NTAPI NtFsControlFile(
 	IN		HANDLE				FileHandle,

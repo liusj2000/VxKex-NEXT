@@ -583,6 +583,49 @@ KXBASEAPI BOOL WINAPI GetAppContainerNamedObjectPath(
 	return TRUE;
 }
 
+//
+// A capability check is an access check against an object which grants access
+// only to the capability SID. Windows 7 tokens have no separate capability
+// list, so such a SID can only be present among the groups of the token, and
+// CheckTokenMembership performs exactly that access check.
+//
+// As with CheckTokenMembership, TokenHandle must be an impersonation token. If
+// it is NULL, the effective token of the calling thread is used.
+//
+// Not compared against Windows 10: results for SIDs which aren't capabilities.
+//
+KXBASEAPI BOOL WINAPI CheckTokenCapability(
+	IN	HANDLE	TokenHandle OPTIONAL,
+	IN	PSID	CapabilitySidToCheck,
+	OUT	PBOOL	HasCapability)
+{
+	BOOL (WINAPI *SystemFunction) (HANDLE, PSID, PBOOL);
+
+	if (KexShouldUseWorkaroundsForNewerWindows()) {
+		SystemFunction = (BOOL (WINAPI *) (HANDLE, PSID, PBOOL)) GetProcAddress(
+			(HMODULE) BaseGetBaseDllHandle(),
+			"CheckTokenCapability");
+
+		if (SystemFunction) {
+			return SystemFunction(TokenHandle, CapabilitySidToCheck, HasCapability);
+		}
+	}
+
+	if (!HasCapability) {
+		RtlSetLastWin32Error(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	*HasCapability = FALSE;
+
+	if (!CapabilitySidToCheck || !RtlValidSid(CapabilitySidToCheck)) {
+		RtlSetLastWin32Error(ERROR_INVALID_SID);
+		return FALSE;
+	}
+
+	return CheckTokenMembership(TokenHandle, CapabilitySidToCheck, HasCapability);
+}
+
 KXBASEAPI BOOL WINAPI DeriveCapabilitySidsFromName(
 	IN	LPCWSTR	CapName,
 	OUT	PSID	**CapabilityGroupSids,

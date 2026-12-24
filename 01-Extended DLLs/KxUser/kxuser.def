@@ -170,6 +170,11 @@ EXPORTS
 	IsValidDpiAwarenessContext
 	LogicalToPhysicalPointForPerMonitorDPI
 	PhysicalToLogicalPointForPerMonitorDPI
+	SetThreadDpiHostingBehavior
+	GetThreadDpiHostingBehavior
+	GetWindowDpiHostingBehavior
+	SetDialogDpiChangeBehavior
+	GetDialogDpiChangeBehavior
 
 	;;
 	;; sysmetrc.c
@@ -189,6 +194,8 @@ EXPORTS
 	;;
 
 	IsWindowArranged
+	InheritWindowMonitor
+	MonitorFromWindow					= Ext_MonitorFromWindow
 	
 	;;
 	;; winmsg.c
