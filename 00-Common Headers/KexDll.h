@@ -720,6 +720,14 @@ KEXAPI BOOLEAN NTAPI KexIsWindowsDll(
 	IN	PCUNICODE_STRING	BaseDllName);
 
 //
+// comctl.c
+//
+
+KEXAPI BOOLEAN NTAPI KexRedirectTaskDialogImport(
+	IN	PVOID						ImageBase,
+	IN	PIMAGE_IMPORT_DESCRIPTOR	ImportDescriptor);
+
+//
 // kexhe.c
 //
 

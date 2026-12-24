@@ -859,6 +859,11 @@ NTSTATUS KexRewriteImageImportDirectory(
 		DllNameBuffer = (PSTR) RVA_TO_VA(ImageBase, ImportDescriptor->Name);
 		RtlInitAnsiString(&ImportedDllNameAnsi, DllNameBuffer);
 
+		if (KexRedirectTaskDialogImport(ImageBase, ImportDescriptor)) {
+			AtLeastOneImportWasRewritten = TRUE;
+			continue;
+		}
+
 		Status = KexpRewriteImportTableDllNameInPlace(
 			&ImportedDllNameAnsi);
 

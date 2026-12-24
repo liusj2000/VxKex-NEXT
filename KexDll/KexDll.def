@@ -80,6 +80,7 @@ EXPORTS
 	KexMessageBox
 	KexMessageBoxF
 	KexRewriteDllPath
+	KexRedirectTaskDialogImport
 	KexPatchCpiwSubsystemVersionCheck
 
 	AshExeBaseNameIs

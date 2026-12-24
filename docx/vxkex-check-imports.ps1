@@ -323,6 +323,23 @@ function Get-RedirectedDll($Map, [string]$DllName) {
     return $null
 }
 
+# Mirrors KexRedirectTaskDialogImport in KexDll\comctl.c, for a program that is
+# checked alone. TaskDialog exists only in comctl32 version 6. Without a manifest
+# for version 6, a static import of it is redirected to kxcctl.
+function Test-TaskDialogImport($List) {
+    foreach ($imp in $List) {
+        if ($imp.Name -ceq 'TaskDialog' -or $imp.Name -ceq 'TaskDialogIndirect') { return $true }
+        if (-not $imp.Name -and ($imp.Ordinal -eq 344 -or $imp.Ordinal -eq 345)) { return $true }
+    }
+    return $false
+}
+
+function Test-ComCtl6Manifest([string]$Path) {
+    if (Test-Path -LiteralPath ($Path + '.manifest') -PathType Leaf) { $Path = $Path + '.manifest' }
+    $text = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes($Path))
+    return $text.IndexOf('Microsoft.Windows.Common-Controls', [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+}
+
 # ------------------------------------------------------------------- lookup
 
 $script:SearchDirs = @()
@@ -468,6 +485,18 @@ foreach ($k in $groups.Keys) {
     $redirected = Get-RedirectedDll $map $dll
     $effective = $dll
     $arrow = "$dll"
+    if (-not $delay -and $dll -match '^comctl32(\.dll)?$' -and (Test-TaskDialogImport $list)) {
+        if (Test-ComCtl6Manifest $Target) {
+            $arch = 'x86'
+            if ($is64) { $arch = 'amd64' }
+            $v6 = Get-ChildItem (Join-Path $env:windir 'winsxs') -Filter ($arch + '_microsoft.windows.common-controls_6595b64144ccf1df_6.0.*') |
+                Sort-Object Name | Select-Object -Last 1
+            if ($v6) { $script:FileCache['comctl32.dll'] = Join-Path $v6.FullName 'comctl32.dll' }
+            $arrow = "$dll (version 6)"
+        } else {
+            $redirected = 'kxcctl'
+        }
+    }
     if ($redirected) { $effective = $redirected; $arrow = "$dll -> $redirected" }
     if ($delay) { $arrow = $arrow + ' (delay-load)' }
 

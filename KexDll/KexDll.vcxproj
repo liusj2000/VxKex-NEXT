@@ -273,6 +273,7 @@
     <ClCompile Include="ashcrsup.c" />
     <ClCompile Include="ashselec.c" />
     <ClCompile Include="avrf.c" />
+    <ClCompile Include="comctl.c" />
     <ClCompile Include="cpiwbypa.c" />
     <ClCompile Include="critsect.c" />
     <ClCompile Include="dload.c" />

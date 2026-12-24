@@ -1,0 +1,10 @@
+LIBRARY KxCctl
+EXPORTS
+	;;
+	;; taskdlg.c
+	;; The ordinals must stay the same, because comctl32.lib of the Windows SDK
+	;; imports these functions by ordinal.
+	;;
+
+	TaskDialog					= Ext_TaskDialog			@344
+	TaskDialogIndirect			= Ext_TaskDialogIndirect	@345

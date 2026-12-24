@@ -116,6 +116,9 @@
     <ClCompile Include="apiset.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="comctl.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="cpiwbypa.c">
       <Filter>Source Files</Filter>
     </ClCompile>

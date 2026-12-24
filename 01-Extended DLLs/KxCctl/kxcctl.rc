@@ -1,0 +1,35 @@
+#include "buildcfg.h"
+#include <Windows.h>
+#include <KexVer.h>
+#include "kxcctlp.h"
+
+// 24 is RT_MANIFEST. The ID must not be 1, 2 or 3, because the DLL loader would
+// use the manifest for this DLL then.
+COMCTL6_MANIFEST_ID 24 "comctl6.manifest"
+
+1 VERSIONINFO
+	FILEVERSION KEX_VERSION_FV
+	FILEOS VOS_NT
+#if defined(KEX_TARGET_TYPE_EXE)
+	FILETYPE VFT_APP
+#elif defined(KEX_TARGET_TYPE_DLL)
+	FILETYPE VFT_DLL
+#endif
+BEGIN
+	BLOCK "StringFileInfo"
+	BEGIN
+		BLOCK "040904B0"
+		BEGIN
+			VALUE "LegalCopyright",				KEX_WEB_STR
+			VALUE "FileDescription",			"VxKex Common Controls Extension DLL"
+			VALUE "FileVersion",				KEX_VERSION_STR
+			VALUE "InternalName",				KEX_COMPONENT
+			VALUE "OriginalFilename",			"KXCCTL.DLL"
+		END
+	END
+
+	BLOCK "VarFileInfo"
+	BEGIN
+		VALUE "Translation", 0x0409 0x04B0
+	END
+END
