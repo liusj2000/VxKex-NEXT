@@ -65,6 +65,7 @@ copy ..\..\%DBGREL%\KxCrt.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxCryp.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxDw.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxDx.dll Archive\Kex32\ >nul
+copy ..\..\%DBGREL%\KxInet.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxMi.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxNet.dll Archive\Kex32\ >nul
 copy ..\..\%DBGREL%\KxNt.dll Archive\Kex32\ >nul
@@ -97,6 +98,7 @@ copy ..\..\x64\%DBGREL%\KxCrt.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxCryp.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxDw.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxDx.dll Archive\Kex64\ >nul
+copy ..\..\x64\%DBGREL%\KxInet.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxMi.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxNet.dll Archive\Kex64\ >nul
 copy ..\..\x64\%DBGREL%\KxNt.dll Archive\Kex64\ >nul
@@ -133,6 +135,7 @@ if %DBGREL%==Debug (
 	copy ..\..\%DBGREL%\KxCryp.pdb Archive\Kex32\ >nul
 	copy ..\..\%DBGREL%\KxDw.pdb Archive\Kex32\ >nul
 	copy ..\..\%DBGREL%\KxDx.pdb Archive\Kex32\ >nul
+	copy ..\..\%DBGREL%\KxInet.pdb Archive\Kex32\ >nul
 	copy ..\..\%DBGREL%\KxMi.pdb Archive\Kex32\ >nul
 	copy ..\..\%DBGREL%\KxNet.pdb Archive\Kex32\ >nul
 	copy ..\..\%DBGREL%\KxNt.pdb Archive\Kex32\ >nul
@@ -157,6 +160,7 @@ if %DBGREL%==Debug (
 	copy ..\..\x64\%DBGREL%\KxCryp.pdb Archive\Kex64\ >nul
 	copy ..\..\x64\%DBGREL%\KxDw.pdb Archive\Kex64\ >nul
 	copy ..\..\x64\%DBGREL%\KxDx.pdb Archive\Kex64\ >nul
+	copy ..\..\x64\%DBGREL%\KxInet.pdb Archive\Kex64\ >nul
 	copy ..\..\x64\%DBGREL%\KxMi.pdb Archive\Kex64\ >nul
 	copy ..\..\x64\%DBGREL%\KxNet.pdb Archive\Kex64\ >nul
 	copy ..\..\x64\%DBGREL%\KxNt.pdb Archive\Kex64\ >nul

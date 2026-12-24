@@ -290,6 +290,163 @@ KXBASEAPI LONG WINAPI GetStagedPackagePathByFullName(
 		Path[0] = '\0';
 	}
 
-	*Path = 0;
+	*PathLength = 0;
 	return ERROR_SUCCESS;
+}
+
+//
+// A package full name is Name_Version_Architecture_ResourceId_PublisherId.
+// The resource ID can be empty.
+//
+STATIC BOOLEAN IsPackageFullNameValid(
+	IN	PCWSTR	PackageFullName)
+{
+	STATIC CONST PCWSTR Architectures[] = {
+		L"x86", L"x64", L"arm", L"arm64", L"neutral", L"x86a64"
+	};
+
+	PCWSTR Part[5];
+	SIZE_T Cch[5];
+	PCWSTR Position;
+	ULONG Index;
+	ULONG Digits;
+	ULONG Number;
+	ULONG Dots;
+
+	Position = PackageFullName;
+
+	for (Index = 0; Index < ARRAYSIZE(Part); ++Index) {
+		Part[Index] = Position;
+
+		while (*Position != '\0' && *Position != '_') {
+			// Letters, digits, periods and hyphens are allowed.
+			if (!(*Position >= 'a' && *Position <= 'z') &&
+				!(*Position >= 'A' && *Position <= 'Z') &&
+				!(*Position >= '0' && *Position <= '9') &&
+				*Position != '.' && *Position != '-') {
+				return FALSE;
+			}
+
+			++Position;
+		}
+
+		Cch[Index] = Position - Part[Index];
+
+		if (Index < ARRAYSIZE(Part) - 1) {
+			if (*Position != '_') {
+				return FALSE;
+			}
+
+			++Position;
+		} else if (*Position != '\0') {
+			return FALSE;
+		}
+	}
+
+	if (Cch[0] < 3 || Cch[0] > 50 || Cch[3] > 30 || Cch[4] != 13) {
+		return FALSE;
+	}
+
+	// The version is four numbers from 0 to 65535.
+	Digits = 0;
+	Number = 0;
+	Dots = 0;
+
+	for (Index = 0; Index < Cch[1]; ++Index) {
+		WCHAR Character;
+
+		Character = Part[1][Index];
+
+		if (Character == '.') {
+			if (Digits == 0) {
+				return FALSE;
+			}
+
+			++Dots;
+			Digits = 0;
+			Number = 0;
+		} else if (Character >= '0' && Character <= '9') {
+			++Digits;
+			Number = Number * 10 + (Character - '0');
+
+			if (Number > 65535) {
+				return FALSE;
+			}
+		} else {
+			return FALSE;
+		}
+	}
+
+	if (Dots != 3 || Digits == 0) {
+		return FALSE;
+	}
+
+	for (Index = 0; Index < ARRAYSIZE(Architectures); ++Index) {
+		if (wcslen(Architectures[Index]) == Cch[2] &&
+			_wcsnicmp(Architectures[Index], Part[2], Cch[2]) == 0) {
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+KXBASEAPI LONG WINAPI GetCurrentPackagePath(
+	IN OUT	PUINT32	PathLength,
+	OUT		PWSTR	Path OPTIONAL)
+{
+	if (!PathLength || *PathLength != 0 && !Path) {
+		return ERROR_INVALID_PARAMETER;
+	}
+
+	return APPMODEL_ERROR_NO_PACKAGE;
+}
+
+//
+// Windows 7 can't install packages, so no package is ever found. This means that
+// no valid PACKAGE_INFO_REFERENCE exists either, and the functions which take one
+// must not look at what it points to.
+//
+
+KXBASEAPI LONG WINAPI OpenPackageInfoByFullName(
+	IN	PCWSTR	PackageFullName,
+	IN	UINT32	Reserved,
+	OUT	PPVOID	PackageInfoReference)
+{
+	if (!PackageFullName || Reserved != 0 || !PackageInfoReference) {
+		return ERROR_INVALID_PARAMETER;
+	}
+
+	*PackageInfoReference = NULL;
+
+	if (!IsPackageFullNameValid(PackageFullName)) {
+		return ERROR_INVALID_PARAMETER;
+	}
+
+	return ERROR_NOT_FOUND;
+}
+
+KXBASEAPI LONG WINAPI ClosePackageInfo(
+	IN	PVOID	PackageInfoReference)
+{
+	return ERROR_INVALID_PARAMETER;
+}
+
+KXBASEAPI LONG WINAPI GetPackageInfo(
+	IN		PVOID	PackageInfoReference,
+	IN		UINT32	Flags,
+	IN OUT	PUINT32	BufferLength,
+	OUT		PBYTE	Buffer OPTIONAL,
+	OUT		PUINT32	Count OPTIONAL)
+{
+	return ERROR_INVALID_PARAMETER;
+}
+
+KXBASEAPI LONG WINAPI GetPackageApplicationIds(
+	IN		PVOID	PackageInfoReference,
+	IN OUT	PUINT32	BufferLength,
+	OUT		PBYTE	Buffer OPTIONAL,
+	OUT		PUINT32	Count OPTIONAL)
+{
+	return ERROR_INVALID_PARAMETER;
 }

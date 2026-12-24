@@ -1,0 +1,5 @@
+LIBRARY KxInet
+EXPORTS
+	;; cookies.c
+	InternetFreeCookies
+	InternetGetCookieEx2

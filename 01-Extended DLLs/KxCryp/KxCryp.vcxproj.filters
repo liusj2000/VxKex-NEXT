@@ -24,6 +24,9 @@
     <ClCompile Include="bcrypt.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="ncrypt.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="rng.c">
       <Filter>Source Files</Filter>
     </ClCompile>

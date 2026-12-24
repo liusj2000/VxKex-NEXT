@@ -43,15 +43,21 @@ STATIC CONST UNICODE_STRING DllRedirects[][2] = {
 	DLL_REDIRECT("xinput1_4",									"xinput1_3"			)
 
 	DLL_REDIRECT("mmdevapi",									"kxmi"				)
+	DLL_REDIRECT("mfsensorgroup",								"kxmi"				)
 	DLL_REDIRECT("powrprof",									"kxmi"				)
+	DLL_REDIRECT("tbs",											"kxmi"				)
 	DLL_REDIRECT("userenv",										"kxmi"				)
 	DLL_REDIRECT("version",										"kxmi"				)
 	DLL_REDIRECT("wldp",										"kxmi"				)
 	DLL_REDIRECT("wtsapi32",									"kxmi"				)
 
 	DLL_REDIRECT("dnsapi",										"kxnet"				)
+	DLL_REDIRECT("netapi32",									"kxnet"				)
 	DLL_REDIRECT("winhttp",										"kxnet"				)
 	DLL_REDIRECT("ws2_32",										"kxnet"				)
+
+	// wininet has exports without a name, whose ordinals are also used by ws2_32.
+	DLL_REDIRECT("wininet",										"kxinet"				)
 
 	DLL_REDIRECT("advapi32",									"kxadvapi"			)
 
@@ -106,6 +112,7 @@ STATIC CONST UNICODE_STRING DllRedirects[][2] = {
 	DLL_REDIRECT("api-ms-win-core-processtopology-obsolete",	"kxbase"			)
 	DLL_REDIRECT("api-ms-win-core-profile",						"kxbase"			)
 	DLL_REDIRECT("api-ms-win-core-psapi",						"kxbase"			)
+	DLL_REDIRECT("api-ms-win-core-psm-appnotify",				"kxbase"				)
 	DLL_REDIRECT("api-ms-win-core-quirks",						"kxbase"			)
 	DLL_REDIRECT("api-ms-win-core-realtime",					"kxbase"			)
 	DLL_REDIRECT("api-ms-win-core-registry",					"kxadvapi"			)

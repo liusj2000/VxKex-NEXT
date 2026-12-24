@@ -5,11 +5,17 @@ EXPORTS
 
 	;; powrprof.c
 	PowerDeterminePlatformRoleEx
+	PowerRegisterForEffectivePowerModeNotifications
 	PowerRegisterSuspendResumeNotification
+	PowerUnregisterFromEffectivePowerModeNotifications
 	PowerUnregisterSuspendResumeNotification
+
+	;; sensorgrp.c
+	MFCreateSensorGroup
 
 	;; tbs.c
 	Tbsi_GetDeviceInfo
+	Tbsi_Get_TCG_Log_Ex
 
 	;; userenv.c
 	CreateAppContainerProfile

@@ -21,3 +21,10 @@ typedef struct _VERHEAD {
 } TYPEDEF_TYPE_NAME(VERHEAD);
 
 #define DEVICE_NOTIFY_CALLBACK 2
+
+//
+// tbs.c
+//
+
+HMODULE LoadSystemLibrary(
+	LPCWSTR	FileName);

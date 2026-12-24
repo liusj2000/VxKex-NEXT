@@ -16,6 +16,9 @@ EXPORTS
 	BCryptKeyDerivation
 	BCryptHash
 
+	;; ncrypt.c
+	NCryptCreateClaim
+
 	;; rng.c
 	ProcessPrng
 

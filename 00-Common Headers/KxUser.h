@@ -153,6 +153,10 @@ typedef struct _POINTER_DEVICE_INFO {
 	WCHAR               productString[POINTER_DEVICE_PRODUCT_STRING_MAX];
 } TYPEDEF_TYPE_NAME(POINTER_DEVICE_INFO);
 
+typedef struct _INPUT_TRANSFORM {
+	FLOAT	m[4][4];
+} TYPEDEF_TYPE_NAME(INPUT_TRANSFORM);
+
 typedef INT TOUCH_FLAGS;
 typedef INT TOUCH_MASK;
 typedef INT PEN_FLAGS;
@@ -369,6 +373,15 @@ BOOL WINAPI GetPointerDeviceRects(
 	IN	HANDLE	Device,
 	OUT	LPRECT	PointerDeviceRect,
 	OUT	LPRECT	DisplayRect);
+
+BOOL WINAPI GetPointerDevice(
+	IN	HANDLE					Device,
+	OUT	PPOINTER_DEVICE_INFO	PointerDevice);
+
+BOOL WINAPI GetPointerInputTransform(
+	IN	UINT32				PointerId,
+	IN	UINT32				HistoryCount,
+	OUT	PINPUT_TRANSFORM	InputTransform);
 
 BOOL WINAPI EnableMouseInPointer(
 	IN	BOOL	Enable);

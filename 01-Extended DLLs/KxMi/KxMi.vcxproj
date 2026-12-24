@@ -223,6 +223,7 @@
     <ClCompile Include="forwards.c" />
     <ClCompile Include="mmdevapi.c" />
     <ClCompile Include="powrprof.c" />
+    <ClCompile Include="sensorgrp.c" />
     <ClCompile Include="tbs.c" />
     <ClCompile Include="userenv.c" />
     <ClCompile Include="verspoof.c" />

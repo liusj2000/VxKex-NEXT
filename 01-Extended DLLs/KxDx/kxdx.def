@@ -31,6 +31,7 @@ EXPORTS
 	DCompositionCreateDevice
 	DCompositionCreateDevice2
 	DCompositionCreateDevice3
+	DCompositionCreateSurfaceHandle
 
 	;; mfplat.c
 	MFCreateDXGISurfaceBuffer

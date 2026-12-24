@@ -38,6 +38,24 @@ KXDXAPI HRESULT WINAPI DCompositionCreateDevice3(
 }
 
 //
+// The handle names a surface which the desktop window manager of Windows 8 and
+// later puts on the screen. The one of Windows 7 can't do that, so a handle made
+// here could never be shown. Applications then present to a window instead.
+//
+KXDXAPI HRESULT WINAPI DCompositionCreateSurfaceHandle(
+	IN	DWORD					DesiredAccess,
+	IN	PSECURITY_ATTRIBUTES	SecurityAttributes OPTIONAL,
+	OUT	PHANDLE					SurfaceHandle)
+{
+	if (SurfaceHandle == NULL) {
+		return E_INVALIDARG;
+	}
+
+	*SurfaceHandle = NULL;
+	KexLogWarningEvent(L"DCompositionCreateSurfaceHandle: composition surfaces are not available");
+	return DXGI_ERROR_UNSUPPORTED;
+}
+//
 // IDXGIFactoryMedia has something to do with DirectComposition so we can't properly
 // support it.
 //

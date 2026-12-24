@@ -562,6 +562,114 @@ KXUSERAPI BOOL WINAPI GetPointerDeviceRects(
 	return TRUE;
 }
 
+KXUSERAPI BOOL WINAPI GetPointerDevice(
+	IN	HANDLE					Device,
+	OUT	PPOINTER_DEVICE_INFO	PointerDevice)
+{
+	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
+	BOOL (WINAPI *pGetPointerDevice) (HANDLE, PPOINTER_DEVICE_INFO);
+	PPOINTER_DEVICE_INFO Devices;
+	UINT32 Count;
+	UINT32 Capacity;
+	UINT32 Index;
+	BOOL Found;
+
+	pGetPointerDevice = (BOOL (WINAPI *) (HANDLE, PPOINTER_DEVICE_INFO)) GetProcAddress(User32, "GetPointerDevice");
+	if (pGetPointerDevice) {
+		BOOL Result = pGetPointerDevice(Device, PointerDevice);
+		FreeLibrary(User32);
+		return Result;
+	}
+	FreeLibrary(User32);
+
+	if (Device == NULL || PointerDevice == NULL) {
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	Count = 0;
+	if (!GetPointerDevices(&Count, NULL)) {
+		return FALSE;
+	}
+
+	if (Count == 0) {
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	Capacity = Count;
+	Devices = SafeAlloc(POINTER_DEVICE_INFO, Capacity);
+	if (Devices == NULL) {
+		SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+		return FALSE;
+	}
+
+	if (!GetPointerDevices(&Count, Devices)) {
+		SafeFree(Devices);
+		return FALSE;
+	}
+
+	Found = FALSE;
+
+	// A device can be connected between the two calls.
+	for (Index = 0; Index < min(Count, Capacity); ++Index) {
+		if (Devices[Index].device == Device) {
+			*PointerDevice = Devices[Index];
+			Found = TRUE;
+			break;
+		}
+	}
+
+	SafeFree(Devices);
+
+	if (!Found) {
+		SetLastError(ERROR_INVALID_PARAMETER);
+	}
+
+	return Found;
+}
+
+//
+// Input gets a transform when it goes to a window which was moved or scaled by a
+// composition visual. This doesn't exist in Windows 7: no pointer has the flag
+// POINTER_FLAG_HASTRANSFORM, and Windows reports ERROR_NO_DATA for those.
+//
+KXUSERAPI BOOL WINAPI GetPointerInputTransform(
+	IN	UINT32				PointerId,
+	IN	UINT32				HistoryCount,
+	OUT	PINPUT_TRANSFORM	InputTransform)
+{
+	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
+	BOOL (WINAPI *pGetPointerInputTransform) (UINT32, UINT32, PINPUT_TRANSFORM);
+	POINTER_INFO PointerInfo;
+
+	pGetPointerInputTransform = (BOOL (WINAPI *) (UINT32, UINT32, PINPUT_TRANSFORM)) GetProcAddress(User32, "GetPointerInputTransform");
+	if (pGetPointerInputTransform) {
+		BOOL Result = pGetPointerInputTransform(PointerId, HistoryCount, InputTransform);
+		FreeLibrary(User32);
+		return Result;
+	}
+	FreeLibrary(User32);
+
+	// Without touch or pen input so far, only the mouse (pointer 0) is known.
+	if (InputTransform == NULL || HistoryCount == 0 ||
+		(PointerId != 0 && !g_TouchAndPenPointsInitialized)) {
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	if (!GetPointerInfo(PointerId, &PointerInfo)) {
+		return FALSE;
+	}
+
+	if (HistoryCount > max(PointerInfo.historyCount, 1)) {
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	SetLastError(ERROR_NO_DATA);
+	return FALSE;
+}
 KXUSERAPI BOOL WINAPI RegisterPointerDeviceNotifications(
 	IN	HWND	Window,
 	IN	BOOL	NotifyRange)

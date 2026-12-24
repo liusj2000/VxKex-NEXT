@@ -81,6 +81,7 @@ EXPORTS
 	AppPolicyGetThreadInitializationType
 	AppPolicyGetWindowingModel
 	AppXGetPackageSid
+	ClosePackageInfo
 	AppXFreeMemory
 	FindPackagesByPackageFamily
 	GetApplicationUserModelId
@@ -88,12 +89,16 @@ EXPORTS
 	GetCurrentPackageFamilyName
 	GetCurrentPackageFullName
 	GetCurrentPackageId
+	GetCurrentPackagePath
+	GetPackageApplicationIds
 	GetPackageFamilyName
 	GetPackageFullName
+	GetPackageInfo
 	GetPackagePath
 	GetPackagePathByFullName
 	GetPackagesByPackageFamily
 	GetStagedPackagePathByFullName
+	OpenPackageInfoByFullName
 	PackageFamilyNameFromFullName
 	PackageIdFromFullName
 

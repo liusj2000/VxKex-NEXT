@@ -116,6 +116,7 @@ EXPORTS
 	;; pointer.c
 	;;
 
+	GetPointerDevice
 	GetPointerDevices
 	GetPointerType
 	GetPointerInfo
@@ -127,6 +128,7 @@ EXPORTS
 	GetPointerPenInfoHistory
 	SkipPointerFrameMessages
 	GetPointerDeviceRects
+	GetPointerInputTransform
 	EnableMouseInPointer
 	IsMouseInPointerEnabled
 	RegisterPointerDeviceNotifications
