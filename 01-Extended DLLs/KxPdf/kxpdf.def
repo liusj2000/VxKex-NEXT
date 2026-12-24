@@ -1,0 +1,14 @@
+LIBRARY KxPdf
+EXPORTS
+	;;
+	;; dllmain.c
+	;;
+
+	DllCanUnloadNow				PRIVATE
+	DllGetActivationFactory		PRIVATE
+
+	;;
+	;; render.c
+	;;
+
+	PdfCreateRenderer

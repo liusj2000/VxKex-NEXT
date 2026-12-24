@@ -175,6 +175,9 @@ DEFINE_GUID(IID_IInputStream, 0x905A0FE2, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E
 // {905A0FE6-BC53-11DF-8C49-001E4FC686DA}
 DEFINE_GUID(IID_IOutputStream, 0x905A0FE6, 0xBC53, 0x11DF, 0x8C, 0x49, 0x00, 0x1E, 0x4F, 0xC6, 0x86, 0xDA);
 
+// {5A648006-843A-4DA9-865B-9D26E5DFAD7B}
+DEFINE_GUID(IID_IRtAsyncAction, 0x5A648006, 0x843A, 0x4DA9, 0x86, 0x5B, 0x9D, 0x26, 0xE5, 0xDF, 0xAD, 0x7B);
+
 // IAsyncOperationWithProgress<IBuffer, UINT32>
 // {D26B2819-897F-5C7D-84D6-56D796561431}
 DEFINE_GUID(IID_IAsyncOperationWithProgress_IBuffer_UINT32, 0xD26B2819, 0x897F, 0x5C7D, 0x84, 0xD6, 0x56, 0xD7, 0x96, 0x56, 0x14, 0x31);
@@ -233,6 +236,7 @@ typedef enum _RtAsyncStatus {
 
 KEX_DECLARE_INTERFACE(IRtAsyncInfo);
 KEX_DECLARE_INTERFACE(IRtAsyncHandler);
+KEX_DECLARE_INTERFACE(IRtAsyncAction);
 KEX_DECLARE_INTERFACE(IRtAsyncOperation);
 KEX_DECLARE_INTERFACE(IRtAsyncOperationWithProgress);
 KEX_DECLARE_INTERFACE(IClosable);
@@ -258,6 +262,13 @@ struct _IRtAsyncHandlerVtbl {
 	ULONG (STDMETHODCALLTYPE *AddRef)(IRtAsyncHandler *);
 	ULONG (STDMETHODCALLTYPE *Release)(IRtAsyncHandler *);
 	HRESULT (STDMETHODCALLTYPE *Invoke)(IRtAsyncHandler *, PVOID Operation, ULONG Value);
+};
+
+struct _IRtAsyncActionVtbl {
+	KEX_INSPECTABLE_METHODS(IRtAsyncAction);
+	HRESULT (STDMETHODCALLTYPE *put_Completed)(IRtAsyncAction *, IRtAsyncHandler *);
+	HRESULT (STDMETHODCALLTYPE *get_Completed)(IRtAsyncAction *, IRtAsyncHandler **);
+	HRESULT (STDMETHODCALLTYPE *GetResults)(IRtAsyncAction *);
 };
 
 struct _IRtAsyncOperationVtbl {
@@ -790,6 +801,7 @@ extern ILauncherStatics CLauncherStatics;
 //
 
 typedef enum _KXCOM_ASYNC_RESULT_TYPE {
+	KxComAsyncResultNone,			// IAsyncAction
 	KxComAsyncResultInterface,
 	KxComAsyncResultUInt32,
 	KxComAsyncResultBoolean

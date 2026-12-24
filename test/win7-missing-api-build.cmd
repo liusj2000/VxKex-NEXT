@@ -1,5 +1,6 @@
 @echo off
-rem Builds VxKex (Release), then builds and runs win7-missing-api-test.
+rem Builds VxKex (Release), then builds and runs win7-missing-api-test and
+rem win7-pdf-test.
 rem
 rem Usage: win7-missing-api-build.cmd [all ^| test ^| project folder names...]
 rem   all    build the whole solution first (default)
@@ -51,4 +52,12 @@ cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\test-%2.obj" /Fe"%OUT%\test-%2
 if errorlevel 1 exit /b 1
 "%OUT%\test-%2.exe" %3 > "%OUT%\test-%2.log" 2>&1
 > "%OUT%\test-%2.exit" echo %errorlevel%
+rem Windows.Data.Pdf loads the PDF engine from the directory of KxPdf.dll.
+if "%2"=="x64" (set "BITS=x64") else (set "BITS=x86")
+copy /y "02-Prebuilt DLLs\%BITS%\kexpdfium.dll" %3 >nul
+if errorlevel 1 exit /b 1
+cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\pdf-%2.obj" /Fe"%OUT%\pdf-%2.exe" test\win7-pdf-test.c user32.lib advapi32.lib ole32.lib uuid.lib d2d1.lib windowscodecs.lib psapi.lib > "%OUT%\compile-pdf-%2.log" 2>&1
+if errorlevel 1 exit /b 1
+"%OUT%\pdf-%2.exe" %3 %VXKEX_TEST_PDF% > "%OUT%\pdf-%2.log" 2>&1
+> "%OUT%\pdf-%2.exit" echo %errorlevel%
 exit /b 0

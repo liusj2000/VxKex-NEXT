@@ -51,6 +51,14 @@ EXPORTS
 	CreateDispatcherQueueController
 
 	;;
+	;; async.c - used by other VxKex DLLs
+	;;
+
+	KxComStartAsyncOperation
+	KxComReportAsyncProgress
+	KxComQueryMarshaler
+
+	;;
 	;; rastream.c
 	;;
 

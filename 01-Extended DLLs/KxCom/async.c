@@ -6,7 +6,7 @@
 //
 // Abstract:
 //
-//     Implements the Windows Runtime IAsyncOperation<T> and
+//     Implements the Windows Runtime IAsyncAction, IAsyncOperation<T> and
 //     IAsyncOperationWithProgress<T, UINT32> interfaces for work which is
 //     carried out on the thread pool.
 //
@@ -30,6 +30,7 @@
 
 struct _KXCOM_ASYNC_OPERATION {
 	union {
+		IRtAsyncAction					Action;
 		IRtAsyncOperation				Plain;
 		IRtAsyncOperationWithProgress	WithProgress;
 	};
@@ -348,7 +349,7 @@ STATIC HRESULT AsyncGetResults(
 {
 	HRESULT Result;
 
-	if (!Results) {
+	if (!Results && Operation->Description->ResultType != KxComAsyncResultNone) {
 		return E_POINTER;
 	}
 
@@ -364,6 +365,8 @@ STATIC HRESULT AsyncGetResults(
 	}
 
 	switch (Operation->Description->ResultType) {
+	case KxComAsyncResultNone:
+		break;
 	case KxComAsyncResultInterface:
 		*(IUnknown **) Results = NULL;
 
@@ -413,7 +416,9 @@ STATIC HRESULT STDMETHODCALLTYPE Interface##_get_Completed(Interface *This, IRtA
 { \
 	PKXCOM_ASYNC_OPERATION Operation = CONTAINING_RECORD(This, KXCOM_ASYNC_OPERATION, Field); \
 	return AsyncGetHandler(Operation, &Operation->CompletedHandler, Handler); \
-} \
+}
+
+#define DEFINE_ASYNC_GETRESULTS(Interface, Field) \
 STATIC HRESULT STDMETHODCALLTYPE Interface##_GetResults(Interface *This, PVOID Results) \
 { return AsyncGetResults(CONTAINING_RECORD(This, KXCOM_ASYNC_OPERATION, Field), Results); }
 
@@ -428,8 +433,18 @@ STATIC HRESULT STDMETHODCALLTYPE Interface##_GetResults(Interface *This, PVOID R
 DEFINE_ASYNC_INSPECTABLE(IRtAsyncOperation, Plain)
 DEFINE_ASYNC_INSPECTABLE(IRtAsyncOperationWithProgress, WithProgress)
 DEFINE_ASYNC_INSPECTABLE(IRtAsyncInfo, Info)
+DEFINE_ASYNC_INSPECTABLE(IRtAsyncAction, Action)
+DEFINE_ASYNC_COMPLETION(IRtAsyncAction, Action)
 DEFINE_ASYNC_COMPLETION(IRtAsyncOperation, Plain)
 DEFINE_ASYNC_COMPLETION(IRtAsyncOperationWithProgress, WithProgress)
+DEFINE_ASYNC_GETRESULTS(IRtAsyncOperation, Plain)
+DEFINE_ASYNC_GETRESULTS(IRtAsyncOperationWithProgress, WithProgress)
+
+STATIC HRESULT STDMETHODCALLTYPE IRtAsyncAction_GetResults(
+	IN	IRtAsyncAction	*This)
+{
+	return AsyncGetResults(CONTAINING_RECORD(This, KXCOM_ASYNC_OPERATION, Action), NULL);
+}
 
 STATIC HRESULT STDMETHODCALLTYPE IRtAsyncOperationWithProgress_put_Progress(
 	IN	IRtAsyncOperationWithProgress	*This,
@@ -559,6 +574,13 @@ STATIC HRESULT STDMETHODCALLTYPE IRtAsyncInfo_Close(
 	ReleaseSRWLockExclusive(&Operation->Lock);
 	return Result;
 }
+
+STATIC CONST IRtAsyncActionVtbl AsyncActionVtbl = {
+	ASYNC_INSPECTABLE_ENTRIES(IRtAsyncAction),
+	IRtAsyncAction_put_Completed,
+	IRtAsyncAction_get_Completed,
+	IRtAsyncAction_GetResults
+};
 
 STATIC CONST IRtAsyncOperationVtbl AsyncOperationVtbl = {
 	ASYNC_INSPECTABLE_ENTRIES(IRtAsyncOperation),
@@ -726,7 +748,10 @@ KXCOMAPI HRESULT WINAPI KxComStartAsyncOperation(
 
 	RtlZeroMemory(Operation, sizeof(*Operation));
 
-	if (Description->HasProgress) {
+	if (Description->ResultType == KxComAsyncResultNone) {
+		ASSERT (!Description->HasProgress);
+		Operation->Action.lpVtbl = &AsyncActionVtbl;
+	} else if (Description->HasProgress) {
 		Operation->WithProgress.lpVtbl = &AsyncOperationWithProgressVtbl;
 	} else {
 		Operation->Plain.lpVtbl = &AsyncOperationVtbl;

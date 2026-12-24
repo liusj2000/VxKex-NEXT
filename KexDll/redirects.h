@@ -132,6 +132,7 @@ STATIC CONST UNICODE_STRING DllRedirects[][2] = {
 	DLL_REDIRECT("api-ms-win-core-version",						"version"			)
 	DLL_REDIRECT("api-ms-win-core-versionansi",					"version"			)
 	DLL_REDIRECT("api-ms-win-core-windowserrorreporting",		"kxbase"			)
+	DLL_REDIRECT("Windows.Data.Pdf",							"kxpdf"				)
 	DLL_REDIRECT("Windows.System.Launcher",						"kxcom"				)
 	DLL_REDIRECT("CoreMessaging",								"kxcom"				)
 	DLL_REDIRECT("api-ms-win-core-winrt",						"kxcom"				)

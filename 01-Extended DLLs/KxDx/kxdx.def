@@ -11,6 +11,8 @@ EXPORTS
 	D2D1CreateFactory = Ext_D2D1CreateFactory		@1
 
 	;; dx11.c
+	D3D11CreateDevice = Ext_D3D11CreateDevice
+	D3D11CreateDeviceAndSwapChain = Ext_D3D11CreateDeviceAndSwapChain
 	D3D11On12CreateDevice
 
 	;; dx12stub.c
