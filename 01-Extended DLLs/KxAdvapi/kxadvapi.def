@@ -5,6 +5,7 @@ EXPORTS
 
 	;; Forwarders to KxBase
 	CreateWellKnownSid			= KxBase.CreateWellKnownSid
+	GetTokenInformation			= KxBase.GetTokenInformation
 
 	;; time.c
 	EnumDynamicTimeZoneInformation

@@ -52,6 +52,8 @@ EXPORTS
 	KexRtlWakeAddressSingle
 	KexRtlWakeAddressAll
 
+	KexRtlOpenCurrentToken
+
 	KexEtwEventSetInformation
 
 	KexLdrGetSystemDllBase
@@ -104,6 +106,7 @@ EXPORTS
 	Ext_NtAssignProcessToJobObject
 	Ext_NtWriteFile
 	Ext_NtSetInformationFile
+	Ext_NtQueryInformationToken
 
 	Ext_RtlInitializeCriticalSection
 	Ext_RtlInitializeCriticalSectionAndSpinCount

@@ -1,6 +1,6 @@
 @echo off
 rem Builds VxKex (Release), then builds and runs win7-missing-api-test,
-rem win7-pdf-test, win7-taskdlg-test and webview2-api-test.
+rem win7-pdf-test, win7-taskdlg-test, webview2-api-test and win7-token-test.
 rem
 rem Usage: win7-missing-api-build.cmd [all ^| test ^| project folder names...]
 rem   all    build the whole solution first (default)
@@ -76,6 +76,10 @@ copy /y "%OUT%\webview2-%2.exe" "%TEMP%\webview2-api-test-%2.exe" >nul
 "%TEMP%\webview2-api-test-%2.exe" %3 > "%OUT%\webview2-%2.log" 2>&1
 > "%OUT%\webview2-%2.exit" echo %errorlevel%
 del "%TEMP%\webview2-api-test-%2.exe"
+cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\token-%2.obj" /Fe"%OUT%\token-%2.exe" test\win7-token-test.c user32.lib advapi32.lib > "%OUT%\compile-token-%2.log" 2>&1
+if errorlevel 1 exit /b 1
+"%OUT%\token-%2.exe" %3 > "%OUT%\token-%2.log" 2>&1
+> "%OUT%\token-%2.exit" echo %errorlevel%
 exit /b 0
 :taskdlg
 rem The test program, and helper files which import TaskDialog in various ways.

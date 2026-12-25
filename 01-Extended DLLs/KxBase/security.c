@@ -584,6 +584,42 @@ KXBASEAPI BOOL WINAPI GetAppContainerNamedObjectPath(
 }
 
 //
+// Besides ordinary handles, this accepts the constant handles which newer
+// Windows has for the tokens of the caller. See KexDll\nttoken.c.
+//
+KXBASEAPI BOOL WINAPI Ext_GetTokenInformation(
+	IN	HANDLE					TokenHandle,
+	IN	TOKEN_INFORMATION_CLASS	TokenInformationClass,
+	OUT	LPVOID					TokenInformation OPTIONAL,
+	IN	DWORD					TokenInformationLength,
+	OUT	PDWORD					ReturnLength)
+{
+	NTSTATUS Status;
+	HANDLE OpenedToken;
+	BOOL Success;
+
+	Status = KexRtlOpenCurrentToken(TokenHandle, TokenInformationClass, &OpenedToken);
+	if (!NT_SUCCESS(Status)) {
+		BaseSetLastNTError(Status);
+		return FALSE;
+	}
+
+	Success = GetTokenInformation(
+		OpenedToken ? OpenedToken : TokenHandle,
+		TokenInformationClass,
+		TokenInformation,
+		TokenInformationLength,
+		ReturnLength);
+
+	if (OpenedToken) {
+		// This doesn't change the last error.
+		NtClose(OpenedToken);
+	}
+
+	return Success;
+}
+
+//
 // A capability check is an access check against an object which grants access
 // only to the capability SID. Windows 7 tokens have no separate capability
 // list, so such a SID can only be present among the groups of the token, and

@@ -819,6 +819,18 @@ NTSTATUS NTAPI Ext_NtQueryInformationProcess(
 	IN	ULONG				ProcessInformationLength,
 	OUT	PULONG				ReturnLength OPTIONAL);
 
+KEXAPI NTSTATUS NTAPI KexRtlOpenCurrentToken(
+	IN	HANDLE					TokenHandle,
+	IN	TOKEN_INFORMATION_CLASS	TokenInformationClass,
+	OUT	PHANDLE					OpenedToken);
+
+KEXAPI NTSTATUS NTAPI Ext_NtQueryInformationToken(
+	IN	HANDLE					TokenHandle,
+	IN	TOKEN_INFORMATION_CLASS	TokenInformationClass,
+	OUT	PVOID					TokenInformation OPTIONAL,
+	IN	ULONG					TokenInformationLength,
+	OUT	PULONG					ReturnLength);
+
 KEXAPI NTSTATUS NTAPI Ext_NtAssignProcessToJobObject(
 	IN	HANDLE	JobHandle,
 	IN	HANDLE	ProcessHandle);

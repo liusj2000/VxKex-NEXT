@@ -46,6 +46,7 @@ EXPORTS
 	NtAssignProcessToJobObject						= KexDll.Ext_NtAssignProcessToJobObject
 	NtWriteFile										= KexDll.Ext_NtWriteFile
 	NtSetInformationFile							= KexDll.Ext_NtSetInformationFile
+	NtQueryInformationToken							= KexDll.Ext_NtQueryInformationToken
 	NtCompareObjects								= KexDll.NtCompareObjects
 	NtQueryWnfStateData								= KexDll.NtQueryWnfStateData
 	NtWaitForAlertByThreadId						= KexDll.NtWaitForAlertByThreadId
@@ -65,6 +66,7 @@ EXPORTS
 	ZwAssignProcessToJobObject						= KexDll.Ext_NtAssignProcessToJobObject
 	ZwWriteFile										= KexDll.Ext_NtWriteFile
 	ZwSetInformationFile							= KexDll.Ext_NtSetInformationFile
+	ZwQueryInformationToken							= KexDll.Ext_NtQueryInformationToken
 	ZwCompareObjects								= KexDll.NtCompareObjects
 	ZwQueryWnfStateData								= KexDll.NtQueryWnfStateData
 	ZwWaitForAlertByThreadId						= KexDll.NtWaitForAlertByThreadId

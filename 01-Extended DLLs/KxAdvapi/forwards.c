@@ -347,7 +347,7 @@
 #pragma comment(linker, "/EXPORT:GetSidSubAuthority=advapi32.GetSidSubAuthority")
 #pragma comment(linker, "/EXPORT:GetSidSubAuthorityCount=advapi32.GetSidSubAuthorityCount")
 #pragma comment(linker, "/EXPORT:GetThreadWaitChain=advapi32.GetThreadWaitChain")
-#pragma comment(linker, "/EXPORT:GetTokenInformation=advapi32.GetTokenInformation")
+//#pragma comment(linker, "/EXPORT:GetTokenInformation=advapi32.GetTokenInformation")
 #pragma comment(linker, "/EXPORT:GetTraceEnableFlags=advapi32.GetTraceEnableFlags")
 #pragma comment(linker, "/EXPORT:GetTraceEnableLevel=advapi32.GetTraceEnableLevel")
 #pragma comment(linker, "/EXPORT:GetTraceLoggerHandle=advapi32.GetTraceLoggerHandle")

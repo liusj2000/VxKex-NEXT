@@ -301,6 +301,7 @@
     <ClCompile Include="ntreg.c" />
     <ClCompile Include="ntsect.c" />
     <ClCompile Include="ntthread.c" />
+    <ClCompile Include="nttoken.c" />
     <ClCompile Include="ntvmem.c" />
     <ClCompile Include="ntwnf.c" />
     <ClCompile Include="propagte.c" />

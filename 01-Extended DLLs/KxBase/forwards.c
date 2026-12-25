@@ -1534,7 +1534,7 @@
 #pragma comment(linker, "/EXPORT:GetSidSubAuthority=kernelbase.GetSidSubAuthority")
 #pragma comment(linker, "/EXPORT:GetSidSubAuthorityCount=kernelbase.GetSidSubAuthorityCount")
 #pragma comment(linker, "/EXPORT:GetStringTableEntry=kernelbase.GetStringTableEntry")
-#pragma comment(linker, "/EXPORT:GetTokenInformation=kernelbase.GetTokenInformation")
+//#pragma comment(linker, "/EXPORT:GetTokenInformation=kernelbase.GetTokenInformation")
 #pragma comment(linker, "/EXPORT:GetUserInfo=kernelbase.GetUserInfo")
 #pragma comment(linker, "/EXPORT:GetUserInfoWord=kernelbase.GetUserInfoWord")
 #pragma comment(linker, "/EXPORT:GetWindowsAccountDomainSid=kernelbase.GetWindowsAccountDomainSid")

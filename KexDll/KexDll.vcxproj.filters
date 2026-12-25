@@ -170,6 +170,9 @@
     <ClCompile Include="ntfile.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="nttoken.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="ntvmem.c">
       <Filter>Source Files</Filter>
     </ClCompile>
