@@ -1,6 +1,7 @@
 @echo off
 rem Builds VxKex (Release), then builds and runs win7-missing-api-test,
-rem win7-pdf-test, win7-taskdlg-test, webview2-api-test and win7-token-test.
+rem win7-pdf-test, win7-taskdlg-test, webview2-api-test,
+rem win7-token-test and win7-apiset-test.
 rem
 rem Usage: win7-missing-api-build.cmd [all ^| test ^| project folder names...]
 rem   all    build the whole solution first (default)
@@ -71,7 +72,8 @@ if errorlevel 1 exit /b 1
 > "%OUT%\taskdlg-%2.exit" echo %errorlevel%
 cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\webview2-%2.obj" /Fe"%OUT%\webview2-%2.exe" test\webview2-api-test.c user32.lib wininet.lib ncrypt.lib powrprof.lib > "%OUT%\compile-webview2-%2.log" 2>&1
 if errorlevel 1 exit /b 1
-rem In some directories Windows doesn't let a program change the power plan.
+rem A program in a directory with a low integrity label (see icacls) runs with few
+rem rights: it can't change the power plan, write to %%TEMP%% or start a logon.
 copy /y "%OUT%\webview2-%2.exe" "%TEMP%\webview2-api-test-%2.exe" >nul
 "%TEMP%\webview2-api-test-%2.exe" %3 > "%OUT%\webview2-%2.log" 2>&1
 > "%OUT%\webview2-%2.exit" echo %errorlevel%
@@ -80,6 +82,12 @@ cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\token-%2.obj" /Fe"%OUT%\token-
 if errorlevel 1 exit /b 1
 "%OUT%\token-%2.exe" %3 > "%OUT%\token-%2.log" 2>&1
 > "%OUT%\token-%2.exit" echo %errorlevel%
+cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\apiset-%2.obj" /Fe"%OUT%\apiset-%2.exe" test\win7-apiset-test.cpp user32.lib advapi32.lib > "%OUT%\compile-apiset-%2.log" 2>&1
+if errorlevel 1 exit /b 1
+copy /y "%OUT%\apiset-%2.exe" "%TEMP%\win7-apiset-test-%2.exe" >nul
+"%TEMP%\win7-apiset-test-%2.exe" %3 > "%OUT%\apiset-%2.log" 2>&1
+> "%OUT%\apiset-%2.exit" echo %errorlevel%
+del "%TEMP%\win7-apiset-test-%2.exe"
 exit /b 0
 :taskdlg
 rem The test program, and helper files which import TaskDialog in various ways.
