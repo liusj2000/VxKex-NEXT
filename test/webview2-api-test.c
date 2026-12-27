@@ -576,6 +576,70 @@ static void TestForwards(HMODULE Kx, PCWSTR System, BOOL Ordinals, int Replaced)
     CHECK(WrongOrdinal == 0);
 }
 
+///////////////////////////////////////////////////////////////////////////////
+// KexDll: lookups in the real NTDLL, which Chromium-based programs use
+
+typedef struct { USHORT Length, MaximumLength; char *Buffer; } ANSI_NAME;
+typedef LONG (NTAPI *LOOKUP)(PVOID, const ANSI_NAME *, ULONG, PVOID *);
+typedef LONG (NTAPI *LOOKUPEX)(PVOID, const ANSI_NAME *, ULONG, PVOID *, ULONG);
+
+static LONG LookUp(LOOKUP Lookup, HMODULE Module, const char *Name, PVOID *Address)
+{
+    ANSI_NAME String;
+    String.Buffer = (char *) Name;
+    String.Length = (USHORT) strlen(Name);
+    String.MaximumLength = String.Length + 1;
+    *Address = NULL;
+    return Lookup(Module, &String, 0, Address);
+}
+
+static void TestDeviceFamily(HMODULE Kex)
+{
+    static const char Name[] = "RtlGetDeviceFamilyInfoEnum";
+    static const char *Absent[] = {
+        // KexDll has these, but a program with the real NTDLL must go on seeing Windows 7.
+        "RtlWaitOnAddress", "RtlAddGrowableFunctionTable", "NtWaitForAlertByThreadId", "NtQueryWnfStateData",
+        // Almost the right name
+        "RtlGetDeviceFamilyInfoEnu", "RtlGetDeviceFamilyInfoEnumX", "rtlgetdevicefamilyinfoenum", ""
+    };
+    LOOKUP pLookup = Get(Kex, "KexLdrGetProcedureAddress");
+    LOOKUPEX pLookupEx = Get(Kex, "KexLdrGetProcedureAddressEx");
+    HMODULE Nt = GetModuleHandleW(L"ntdll.dll");
+    VOID (NTAPI *pInfo)(ULONGLONG *, ULONG *, ULONG *);
+    PVOID Address = NULL;
+    ANSI_NAME String;
+    ULONGLONG Info = 0;
+    ULONG Family = 0, Form = 0;
+    int i;
+
+    if (!pLookup || !pLookupEx) return;
+    CHECK(GetProcAddress(Nt, Name) == NULL);        // Windows 7 itself doesn't have it
+
+    CHECK(LookUp(pLookup, Nt, Name, &Address) == 0);
+    CHECK(Address != NULL && Address == (PVOID) GetProcAddress(Kex, "KexRtlGetDeviceFamilyInfoEnum"));
+    String.Buffer = (char *) Name;
+    String.Length = sizeof(Name) - 1;
+    String.MaximumLength = sizeof(Name);
+    pInfo = NULL;
+    CHECK(pLookupEx(Nt, &String, 0, (PVOID *) &pInfo, 0) == 0 && (PVOID) pInfo == Address);
+    if (pInfo) {
+        pInfo(&Info, &Family, &Form);
+        CHECK(Family == 3 && Form == 3 && Info != 0);   // desktop
+        Family = 0;
+        pInfo(NULL, &Family, NULL);                     // the call of WebView2 leaves out the first one
+        CHECK(Family == 3);
+        pInfo(NULL, NULL, NULL);
+    }
+
+    for (i = 0; i < sizeof(Absent) / sizeof(Absent[0]); ++i) {
+        printf("       %s\n", Absent[i]);
+        CHECK(LookUp(pLookup, Nt, Absent[i], &Address) < 0 && Address == NULL);
+    }
+    CHECK(LookUp(pLookup, GetModuleHandleW(L"kernel32.dll"), Name, &Address) < 0 && Address == NULL);
+    CHECK(pLookup(Nt, NULL, 0xFFFF, &Address) < 0);     // by number, no name
+    CHECK(LookUp(pLookup, Nt, "RtlGetVersion", &Address) == 0 && Address == (PVOID) GetProcAddress(Nt, "RtlGetVersion"));
+}
+
 static HMODULE Load(PCWSTR Directory, PCWSTR Name)
 {
     WCHAR Path[MAX_PATH];
@@ -588,13 +652,14 @@ static HMODULE Load(PCWSTR Directory, PCWSTR Name)
 
 int wmain(int argc, WCHAR **argv)
 {
-    HMODULE Base, Cryp, User, Mi, Dx, Inet, Net;
+    HMODULE Kex, Base, Cryp, User, Mi, Dx, Inet, Net;
 
     // A crash must end the test, not open a window.
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
     setvbuf(stdout, NULL, _IONBF, 0);
     if (argc < 2) { printf("usage: webview2-api-test <Kx DLL directory>\n"); return 2; }
 
+    Kex = Load(argv[1], L"KexDll.dll");
     Base = Load(argv[1], L"KxBase.dll");
     Cryp = Load(argv[1], L"KxCryp.dll");
     User = Load(argv[1], L"KxUser.dll");
@@ -602,8 +667,9 @@ int wmain(int argc, WCHAR **argv)
     Dx = Load(argv[1], L"KxDx.dll");
     Inet = Load(argv[1], L"KxInet.dll");
     Net = Load(argv[1], L"KxNet.dll");
-    if (!Base || !Cryp || !User || !Mi || !Dx || !Inet || !Net) return 1;
+    if (!Kex || !Base || !Cryp || !User || !Mi || !Dx || !Inet || !Net) return 1;
 
+    TestDeviceFamily(Kex);
     TestPackages(Base);
     TestAppState(Base);
     TestClaim(Cryp);

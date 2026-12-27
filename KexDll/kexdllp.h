@@ -48,6 +48,15 @@ typedef enum _KEX_DWRITE_IMPLEMENTATION {
 } TYPEDEF_TYPE_NAME(KEX_DWRITE_IMPLEMENTATION);
 
 //
+// Defined in kexrtl.c, also used by kexldr.c.
+//
+
+VOID NTAPI KexRtlGetDeviceFamilyInfoEnum(
+	OUT	PULONGLONG	UAPInfo OPTIONAL,
+	OUT	PULONG		DeviceFamily OPTIONAL,
+	OUT	PULONG		DeviceForm OPTIONAL);
+
+//
 // Protected Function Macros should be used on every function in KexDll.
 // Usage of PROTECTED_FUNCTION(_END(_NOLOG)) wraps each function with SEH.
 // It is particularly useful for creating syscall implementations or

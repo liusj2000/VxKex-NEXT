@@ -1091,6 +1091,35 @@ KEXAPI NTSTATUS NTAPI KexLdrGetDllHandle(
 		DllHandle);
 }
 
+//
+// APPSPECIFICHACK: Chromium-based software gets the real NTDLL from GetModuleHandle
+// (see Ext_GetModuleHandleW in KxBase), so it can't find the functions which KxNt adds.
+// For most of them that is what we want, because it falls back to something that works
+// on Windows 7. But newer versions of Edge and WebView2 (seen with 159) deliberately
+// crash at startup if RtlGetDeviceFamilyInfoEnum is missing.
+//
+// Only add functions here which a program can't do without.
+//
+
+STATIC PVOID KexpFindRequiredNtdllFunction(
+	IN	PVOID				DllHandle,
+	IN	PCANSI_STRING		ProcedureName OPTIONAL)
+{
+	STATIC CONST CHAR DeviceFamilyName[] = "RtlGetDeviceFamilyInfoEnum";
+
+	if (DllHandle != KexData->SystemDllBase || !ProcedureName) {
+		return NULL;
+	}
+
+	if (ProcedureName->Length == sizeof(DeviceFamilyName) - 1 &&
+		RtlEqualMemory(ProcedureName->Buffer, DeviceFamilyName, sizeof(DeviceFamilyName) - 1)) {
+
+		return (PVOID) KexRtlGetDeviceFamilyInfoEnum;
+	}
+
+	return NULL;
+}
+
 KEXAPI NTSTATUS NTAPI KexLdrGetProcedureAddressEx(
 	IN	PVOID				DllHandle,
 	IN	PCANSI_STRING		ProcedureName OPTIONAL,
@@ -1111,6 +1140,14 @@ KEXAPI NTSTATUS NTAPI KexLdrGetProcedureAddressEx(
 		NTSTATUS Status2;
 		UNICODE_STRING FullDllName;
 		UNICODE_STRING BaseDllName;
+		PVOID RequiredFunction;
+
+		RequiredFunction = KexpFindRequiredNtdllFunction(DllHandle, ProcedureName);
+
+		if (RequiredFunction) {
+			*ProcedureAddress = RequiredFunction;
+			return STATUS_SUCCESS;
+		}
 
 		RtlInitEmptyUnicodeStringFromTeb(&FullDllName);
 		Status2 = KexLdrGetDllFullName(DllHandle, &FullDllName);

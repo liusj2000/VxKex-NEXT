@@ -225,6 +225,8 @@ Windows 的 N 版没有 `mfplat.dll`，所以不静态导入，第一次调用�
 
 安装前关闭使用 VxKex 的程序（VS Code、PowerShell 7 等），安装后重启电脑：新旧 DLL 混用时，KxUser 会加载失败。回滚用 `KexSetup_Release_1.2.3.2463_20261225_1321.exe`。
 
+> 更新：请改装 `KexSetup_Release_1.2.3.2463_20261227_2020.exe`。它包含本文的全部修改，另外加上 WebView2 159 的启动修正。
+
 ## 安装后的验收
 
 1. 把 `test\win7-missing-api\skydive-x64.exe` 复制到 `%TEMP%`，对 `C:\Program Files\VxKex\Kex64` 运行；32 位版对 `Kex32` 运行。
