@@ -33,6 +33,10 @@ KXMIAPI ULONG WINAPI PowerRegisterSuspendResumeNotification(
 KXMIAPI ULONG WINAPI PowerUnregisterSuspendResumeNotification(
 	IN OUT	HPOWERNOTIFY	RegistrationHandle);
 
+KXMIAPI ULONG WINAPI KxMiRegisterSuspendResumeWindow(
+	IN	HWND			Window,
+	OUT	PHPOWERNOTIFY	RegistrationHandle);
+
 //
 // mmdevapi.c
 //

@@ -2,46 +2,57 @@
 #include "kxuserp.h"
 #include <KxMi.h>
 
-STATIC ULONG CALLBACK PowerSuspendResumeCallback(
-	IN	PVOID	Context OPTIONAL,
-    IN	ULONG	Type,
-    IN	PVOID	Setting)
-{
-	return 0;
-}
-
-KXUSERAPI BOOL WINAPI RegisterSuspendResumeNotification(
+//
+// Suspend and resume notifications (Windows 8) for a window or a callback function.
+// KxMi does the work, see powrprof.c there.
+//
+KXUSERAPI HPOWERNOTIFY WINAPI RegisterSuspendResumeNotification(
 	IN	HANDLE	Recipient,
 	IN	ULONG	Flags)
 {
-	ULONG ErrorCode;
+	HPOWERNOTIFY (WINAPI *SystemFunction) (HANDLE, ULONG);
 	HPOWERNOTIFY RegistrationHandle;
-	DEVICE_NOTIFY_SUBSCRIBE_PARAMETERS NotifySubscribeParameters;
+	ULONG ErrorCode;
 
-	if (Flags == DEVICE_NOTIFY_WINDOW_HANDLE) {
-		NotifySubscribeParameters.Callback = PowerSuspendResumeCallback;
-		NotifySubscribeParameters.Context = (HWND) Recipient;
-	} else {
-		NotifySubscribeParameters = *(PDEVICE_NOTIFY_SUBSCRIBE_PARAMETERS) Recipient;
+	SystemFunction = (HPOWERNOTIFY (WINAPI *) (HANDLE, ULONG))
+		GetNewerFunction(L"user32.dll", "RegisterSuspendResumeNotification");
+
+	if (SystemFunction) {
+		return SystemFunction(Recipient, Flags);
 	}
 
-	ErrorCode = PowerRegisterSuspendResumeNotification(
-		Flags,
-		&NotifySubscribeParameters,
-		&RegistrationHandle);
+	RegistrationHandle = NULL;
+
+	if (Flags == DEVICE_NOTIFY_WINDOW_HANDLE) {
+		ErrorCode = KxMiRegisterSuspendResumeWindow((HWND) Recipient, &RegistrationHandle);
+	} else {
+		// This refuses all flags other than DEVICE_NOTIFY_CALLBACK.
+		ErrorCode = PowerRegisterSuspendResumeNotification(
+			Flags,
+			Recipient,
+			&RegistrationHandle);
+	}
 
 	if (ErrorCode != ERROR_SUCCESS) {
 		SetLastError(ErrorCode);
-		return FALSE;
+		return NULL;
 	}
 
-	return TRUE;
+	return RegistrationHandle;
 }
 
 KXUSERAPI BOOL WINAPI UnregisterSuspendResumeNotification(
 	IN OUT	HPOWERNOTIFY	Handle)
 {
+	BOOL (WINAPI *SystemFunction) (HPOWERNOTIFY);
 	ULONG ErrorCode;
+
+	SystemFunction = (BOOL (WINAPI *) (HPOWERNOTIFY))
+		GetNewerFunction(L"user32.dll", "UnregisterSuspendResumeNotification");
+
+	if (SystemFunction) {
+		return SystemFunction(Handle);
+	}
 
 	ErrorCode = PowerUnregisterSuspendResumeNotification(Handle);
 

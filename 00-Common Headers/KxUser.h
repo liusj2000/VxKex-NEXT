@@ -509,7 +509,7 @@ BOOL WINAPI SystemParametersInfoForDpi(
 // pwrnotfy.c
 //
 
-KXUSERAPI BOOL WINAPI RegisterSuspendResumeNotification(
+KXUSERAPI HPOWERNOTIFY WINAPI RegisterSuspendResumeNotification(
 	IN	HANDLE	Recipient,
 	IN	ULONG	Flags);
 

@@ -9,6 +9,7 @@ EXPORTS
 	PowerRegisterSuspendResumeNotification
 	PowerUnregisterFromEffectivePowerModeNotifications
 	PowerUnregisterSuspendResumeNotification
+	KxMiRegisterSuspendResumeWindow
 
 	;; sensorgrp.c
 	MFCreateSensorGroup
