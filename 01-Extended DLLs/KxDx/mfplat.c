@@ -190,3 +190,97 @@ KXDXAPI DXGI_FORMAT WINAPI MFMapDX9FormatToDXGIFormat(
 		return DXGI_FORMAT_UNKNOWN;
 	}
 }
+
+//
+// MFTEnumEx with additional search attributes (Windows 10).
+//
+
+#define KXDX_MFT_ENUM_FLAG_SYNCMFT	0x00000001
+#define KXDX_MFT_ENUM_FLAG_ASYNCMFT	0x00000002
+#define KXDX_MFT_ENUM_FLAG_HARDWARE	0x00000004
+
+// mfobjects.h doesn't compile with the options in buildcfg.h. These are the first
+// methods of IMFAttributes; the others aren't used here.
+typedef struct _KXDX_MF_ATTRIBUTES KXDX_MF_ATTRIBUTES;
+typedef struct _KXDX_MF_ATTRIBUTES_VTBL {
+	HRESULT	(STDMETHODCALLTYPE *QueryInterface) (KXDX_MF_ATTRIBUTES *, REFIID, PPVOID);
+	ULONG	(STDMETHODCALLTYPE *AddRef) (KXDX_MF_ATTRIBUTES *);
+	ULONG	(STDMETHODCALLTYPE *Release) (KXDX_MF_ATTRIBUTES *);
+	HRESULT	(STDMETHODCALLTYPE *GetItem) (KXDX_MF_ATTRIBUTES *, REFGUID, PVOID);
+	HRESULT	(STDMETHODCALLTYPE *GetItemType) (KXDX_MF_ATTRIBUTES *, REFGUID, PULONG);
+} KXDX_MF_ATTRIBUTES_VTBL;
+
+struct _KXDX_MF_ATTRIBUTES {
+	CONST KXDX_MF_ATTRIBUTES_VTBL	*lpVtbl;
+};
+
+typedef HRESULT (WINAPI *PFN_MFT_ENUM_EX) (
+	GUID	Category,
+	UINT32	Flags,
+	PCVOID	InputType,
+	PCVOID	OutputType,
+	PPVOID	*Activate,
+	UINT32	*NumberOfActivate);
+
+STATIC CONST GUID KxDxMftEnumAdapterLuid =
+	{0x1D39518C, 0xE220, 0x4DA8, {0xA0, 0x7F, 0xBA, 0x17, 0x25, 0x52, 0xD6, 0xB1}};
+
+KXDXAPI HRESULT WINAPI MFTEnum2(
+	IN	GUID				Category,
+	IN	UINT32				Flags,
+	IN	PCVOID				InputType OPTIONAL,
+	IN	PCVOID				OutputType OPTIONAL,
+	IN	KXDX_MF_ATTRIBUTES	*Attributes OPTIONAL,
+	OUT	PPVOID				*Activate,
+	OUT	UINT32				*NumberOfActivate)
+{
+	PFN_MFT_ENUM_EX pMFTEnumEx;
+	ULONG AttributeType;
+	HMODULE KxDx;
+	ULONG Error;
+
+	if (Activate == NULL || NumberOfActivate == NULL) {
+		return E_POINTER;
+	}
+
+	*Activate = NULL;
+	*NumberOfActivate = 0;
+
+	if (Attributes != NULL &&
+		SUCCEEDED(Attributes->lpVtbl->GetItemType(Attributes, &KxDxMftEnumAdapterLuid, &AttributeType))) {
+
+		// The caller wants the hardware transforms of one adapter.
+		unless (Flags & KXDX_MFT_ENUM_FLAG_HARDWARE) {
+			return E_INVALIDARG;
+		}
+
+		// Windows 7 doesn't tell which adapter a hardware transform belongs to, so
+		// none is known to match. Software transforms don't depend on the adapter.
+		Flags &= ~KXDX_MFT_ENUM_FLAG_HARDWARE;
+
+		unless (Flags & (KXDX_MFT_ENUM_FLAG_SYNCMFT | KXDX_MFT_ENUM_FLAG_ASYNCMFT)) {
+			KexLogInformationEvent(L"MFTEnum2: hardware transforms of one adapter can't be found on Windows 7");
+			return S_OK;
+		}
+	}
+
+	// We forward MFTEnumEx to MFPlat. Some editions of Windows don't have this DLL,
+	// so it is not imported. This loads it when necessary.
+	pMFTEnumEx = NULL;
+
+	if (GetModuleHandleEx(
+		GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+		(PCWSTR) MFTEnum2,
+		&KxDx)) {
+
+		pMFTEnumEx = (PFN_MFT_ENUM_EX)
+			GetProcAddress(KxDx, "MFTEnumEx");
+	}
+
+	if (pMFTEnumEx == NULL) {
+		Error = GetLastError();
+		return HRESULT_FROM_WIN32(Error);
+	}
+
+	return pMFTEnumEx(Category, Flags, InputType, OutputType, Activate, NumberOfActivate);
+}
