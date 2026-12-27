@@ -19,6 +19,8 @@ EXPORTS
 	SetThreadpoolTimerEx
 	GetSystemCpuSetInformation
 	GetThreadPriority						= Ext_GetThreadPriority
+	FlsGetValue2
+	TlsGetValue2
 
 	;; process.c
 	GetProcessInformation
@@ -30,6 +32,7 @@ EXPORTS
 	SetProcessMitigationPolicy
 	GetProcessMitigationPolicy
 	IsProcessCritical
+	IsUserCetAvailableInEnvironment
 
 	;; pssapi.c
 	PssCaptureSnapshot

@@ -643,6 +643,12 @@ KXBASEAPI HRESULT WINAPI SetThreadDescription(
 	IN	HANDLE	ThreadHandle,
 	IN	PCWSTR	ThreadDescription);
 
+KXBASEAPI PVOID WINAPI FlsGetValue2(
+	IN	ULONG	FlsIndex);
+
+KXBASEAPI PVOID WINAPI TlsGetValue2(
+	IN	ULONG	TlsIndex);
+
 KXBASEAPI VOID WINAPI GetCurrentThreadStackLimits(
 	OUT	PULONG_PTR	LowLimit,
 	OUT	PULONG_PTR	HighLimit);
@@ -746,6 +752,9 @@ KXBASEAPI BOOL WINAPI GetProcessMitigationPolicy(
 KXBASEAPI BOOL WINAPI IsProcessCritical(
 	IN	HANDLE	ProcessHandle,
 	OUT	PBOOL	Critical);
+
+KXBASEAPI BOOL WINAPI IsUserCetAvailableInEnvironment(
+	IN	ULONG	UserCetEnvironment);
 
 //
 // file.c

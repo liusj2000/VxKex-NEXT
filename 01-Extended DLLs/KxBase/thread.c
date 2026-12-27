@@ -382,3 +382,32 @@ KXBASEAPI int WINAPI Ext_GetThreadPriority(
 	}
 	return Priority;
 }
+
+//
+// These are the same as FlsGetValue and TlsGetValue, except that they don't change
+// the last error (Windows 11 24H2). The old functions set it to ERROR_SUCCESS when
+// they succeed.
+//
+KXBASEAPI PVOID WINAPI FlsGetValue2(
+	IN	ULONG	FlsIndex)
+{
+	ULONG LastError;
+	PVOID Value;
+
+	LastError = GetLastError();
+	Value = FlsGetValue(FlsIndex);
+	SetLastError(LastError);
+	return Value;
+}
+
+KXBASEAPI PVOID WINAPI TlsGetValue2(
+	IN	ULONG	TlsIndex)
+{
+	ULONG LastError;
+	PVOID Value;
+
+	LastError = GetLastError();
+	Value = TlsGetValue(TlsIndex);
+	SetLastError(LastError);
+	return Value;
+}

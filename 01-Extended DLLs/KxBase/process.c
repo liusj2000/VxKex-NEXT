@@ -846,3 +846,13 @@ KXBASEAPI BOOL WINAPI Ext_CreateProcessAsUserW(
 	}
 	return Success;
 }
+
+//
+// Tells whether hardware shadow stacks (CET) can be used. The kernel of Windows 7
+// doesn't have them, so the answer is no for every environment.
+//
+KXBASEAPI BOOL WINAPI IsUserCetAvailableInEnvironment(
+	IN	ULONG	UserCetEnvironment)
+{
+	return FALSE;
+}
