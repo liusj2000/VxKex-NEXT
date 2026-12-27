@@ -1,7 +1,7 @@
 @echo off
 rem Builds VxKex (Release), then builds and runs win7-missing-api-test,
 rem win7-pdf-test, win7-taskdlg-test, webview2-api-test,
-rem win7-token-test and win7-apiset-test.
+rem win7-token-test, win7-apiset-test and skydive-api-test.
 rem
 rem Usage: win7-missing-api-build.cmd [all ^| test ^| project folder names...]
 rem   all    build the whole solution first (default)
@@ -88,6 +88,15 @@ copy /y "%OUT%\apiset-%2.exe" "%TEMP%\win7-apiset-test-%2.exe" >nul
 "%TEMP%\win7-apiset-test-%2.exe" %3 > "%OUT%\apiset-%2.log" 2>&1
 > "%OUT%\apiset-%2.exit" echo %errorlevel%
 del "%TEMP%\win7-apiset-test-%2.exe"
+cl /nologo /W3 /MT /D_UNICODE /DUNICODE /Fo"%OUT%\skydive-%2.obj" /Fe"%OUT%\skydive-%2.exe" test\skydive-api-test.c user32.lib gdi32.lib ole32.lib mfplat.lib mfuuid.lib > "%OUT%\compile-skydive-%2.log" 2>&1
+if errorlevel 1 exit /b 1
+"%OUT%\skydive-%2.exe" %3 > "%OUT%\skydive-%2.log" 2>&1
+> "%OUT%\skydive-%2.exit" echo %errorlevel%
+rem The same for a console program without user32.
+cl /nologo /W3 /MT /DCONSOLE_ONLY /D_UNICODE /DUNICODE /Fo"%OUT%\skydive-console-%2.obj" /Fe"%OUT%\skydive-console-%2.exe" test\skydive-api-test.c > "%OUT%\compile-skydive-console-%2.log" 2>&1
+if errorlevel 1 exit /b 1
+"%OUT%\skydive-console-%2.exe" %3 > "%OUT%\skydive-console-%2.log" 2>&1
+> "%OUT%\skydive-console-%2.exit" echo %errorlevel%
 exit /b 0
 :taskdlg
 rem The test program, and helper files which import TaskDialog in various ways.
