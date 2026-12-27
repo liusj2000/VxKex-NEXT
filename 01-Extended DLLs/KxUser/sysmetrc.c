@@ -5,18 +5,14 @@ INT WINAPI GetSystemMetricsForDpi(
 	IN	INT		Index,
 	IN	UINT	Dpi)
 {
-	HMODULE User32;
 	INT (WINAPI *pGetSystemMetricsForDpi) (INT, UINT);
 	INT Value;
 	
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pGetSystemMetricsForDpi = (INT (WINAPI *) (INT, UINT)) GetProcAddress(User32, "GetSystemMetricsForDpi");
+	pGetSystemMetricsForDpi = (INT (WINAPI *) (INT, UINT)) GetNewerFunction(L"user32.dll", "GetSystemMetricsForDpi");
 	if (pGetSystemMetricsForDpi) {
 		Value = pGetSystemMetricsForDpi(Index, Dpi);
-		FreeLibrary(User32);
 		return Value;
 	}
-	FreeLibrary(User32);
 
 	Value = GetSystemMetrics(Index);
 
@@ -71,18 +67,14 @@ BOOL WINAPI SystemParametersInfoForDpi(
 	IN		UINT	WinIni,
 	IN		UINT	Dpi)
 {
-	HMODULE User32;
 	BOOL (WINAPI *pSystemParametersInfoForDpi) (UINT, UINT, PVOID, UINT, UINT);
 	INT SystemDpi = GetDpiForSystem();
 	
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pSystemParametersInfoForDpi = (BOOL (WINAPI *) (UINT, UINT, PVOID, UINT, UINT)) GetProcAddress(User32, "SystemParametersInfoForDpi");
+	pSystemParametersInfoForDpi = (BOOL (WINAPI *) (UINT, UINT, PVOID, UINT, UINT)) GetNewerFunction(L"user32.dll", "SystemParametersInfoForDpi");
 	if (pSystemParametersInfoForDpi) {
 		BOOL Success = pSystemParametersInfoForDpi(Action, Parameter, Data, WinIni, Dpi);
-		FreeLibrary(User32);
 		return Success;
 	}
-	FreeLibrary(User32);
 	
 	if (SystemDpi == 0) SystemDpi = USER_DEFAULT_SCREEN_DPI;
 

@@ -60,18 +60,14 @@ KXUSERAPI HRESULT WINAPI GetProcessDpiAwareness(
 	IN	HANDLE					ProcessHandle,
 	OUT	PROCESS_DPI_AWARENESS	*DpiAwareness)
 {
-	HMODULE Shcore;
 	HRESULT (WINAPI *pGetProcessDpiAwareness) (HANDLE, PROCESS_DPI_AWARENESS *);
 	BOOLEAN Success;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetProcessDpiAwareness = (HRESULT (WINAPI *) (HANDLE, PROCESS_DPI_AWARENESS *)) GetProcAddress(Shcore, "GetProcessDpiAwareness");
+	pGetProcessDpiAwareness = (HRESULT (WINAPI *) (HANDLE, PROCESS_DPI_AWARENESS *)) GetNewerFunction(L"shcore.dll", "GetProcessDpiAwareness");
 	if (pGetProcessDpiAwareness) {
 		HRESULT Result = pGetProcessDpiAwareness(ProcessHandle, DpiAwareness);
-		FreeLibrary(Shcore);
 		return Result;
 	}
-	FreeLibrary(Shcore);
 
 	Success = GetProcessDpiAwarenessInternal(ProcessHandle, DpiAwareness);
 
@@ -85,18 +81,14 @@ KXUSERAPI HRESULT WINAPI GetProcessDpiAwareness(
 KXUSERAPI DPI_AWARENESS_CONTEXT WINAPI GetThreadDpiAwarenessContext(
 	VOID)
 {
-	HMODULE User32;
 	DPI_AWARENESS_CONTEXT (WINAPI *pGetThreadDpiAwarenessContext) (VOID);
 	PROCESS_DPI_AWARENESS DpiAwareness = PROCESS_DPI_UNAWARE;
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pGetThreadDpiAwarenessContext = (DPI_AWARENESS_CONTEXT (WINAPI *) (VOID)) GetProcAddress(User32, "GetThreadDpiAwarenessContext");
+	pGetThreadDpiAwarenessContext = (DPI_AWARENESS_CONTEXT (WINAPI *) (VOID)) GetNewerFunction(L"user32.dll", "GetThreadDpiAwarenessContext");
 	if (pGetThreadDpiAwarenessContext) {
 		DPI_AWARENESS_CONTEXT DpiContext = pGetThreadDpiAwarenessContext();
-		FreeLibrary(User32);
 		return DpiContext;
 	}
-	FreeLibrary(User32);
 
 	GetProcessDpiAwareness(NULL, &DpiAwareness);
 	switch (DpiAwareness) {
@@ -132,18 +124,14 @@ KXUSERAPI BOOL WINAPI SetProcessDpiAwarenessInternal(
 KXUSERAPI HRESULT WINAPI SetProcessDpiAwareness(
 	IN	PROCESS_DPI_AWARENESS	Awareness)
 {
-	HMODULE Shcore;
 	HRESULT (WINAPI *pSetProcessDpiAwareness) (PROCESS_DPI_AWARENESS);
 	BOOLEAN Success;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pSetProcessDpiAwareness = (HRESULT (WINAPI *) (PROCESS_DPI_AWARENESS)) GetProcAddress(Shcore, "SetProcessDpiAwareness");
+	pSetProcessDpiAwareness = (HRESULT (WINAPI *) (PROCESS_DPI_AWARENESS)) GetNewerFunction(L"shcore.dll", "SetProcessDpiAwareness");
 	if (pSetProcessDpiAwareness) {
 		HRESULT Result = pSetProcessDpiAwareness(Awareness);
-		FreeLibrary(Shcore);
 		return Result;
 	}
-	FreeLibrary(Shcore);
 	
 	Success = SetProcessDpiAwarenessInternal(Awareness);
 
@@ -157,18 +145,14 @@ KXUSERAPI HRESULT WINAPI SetProcessDpiAwareness(
 KXUSERAPI DPI_AWARENESS_CONTEXT WINAPI SetThreadDpiAwarenessContext(
 	IN	DPI_AWARENESS_CONTEXT	DpiContext)
 {
-	HMODULE User32;
 	DPI_AWARENESS_CONTEXT (WINAPI *pSetThreadDpiAwarenessContext) (DPI_AWARENESS_CONTEXT);
 	PROCESS_DPI_AWARENESS OldDpiAwareness = PROCESS_DPI_UNAWARE;
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pSetThreadDpiAwarenessContext = (DPI_AWARENESS_CONTEXT (WINAPI *) (DPI_AWARENESS_CONTEXT)) GetProcAddress(User32, "SetThreadDpiAwarenessContext");
+	pSetThreadDpiAwarenessContext = (DPI_AWARENESS_CONTEXT (WINAPI *) (DPI_AWARENESS_CONTEXT)) GetNewerFunction(L"user32.dll", "SetThreadDpiAwarenessContext");
 	if (pSetThreadDpiAwarenessContext) {
 		DPI_AWARENESS_CONTEXT OldDpiContext = pSetThreadDpiAwarenessContext(DpiContext);
-		FreeLibrary(User32);
 		return OldDpiContext;
 	}
-	FreeLibrary(User32);
 
 	GetProcessDpiAwareness(NULL, &OldDpiAwareness);
 
@@ -203,17 +187,13 @@ KXUSERAPI DPI_AWARENESS_CONTEXT WINAPI SetThreadDpiAwarenessContext(
 KXUSERAPI BOOL WINAPI SetProcessDpiAwarenessContext(
 	IN	DPI_AWARENESS_CONTEXT	DpiContext)
 {
-	HMODULE User32;
 	BOOL (WINAPI *pSetProcessDpiAwarenessContext) (DPI_AWARENESS_CONTEXT);
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pSetProcessDpiAwarenessContext = (BOOL (WINAPI *) (DPI_AWARENESS_CONTEXT)) GetProcAddress(User32, "SetProcessDpiAwarenessContext");
+	pSetProcessDpiAwarenessContext = (BOOL (WINAPI *) (DPI_AWARENESS_CONTEXT)) GetNewerFunction(L"user32.dll", "SetProcessDpiAwarenessContext");
 	if (pSetProcessDpiAwarenessContext) {
 		BOOL Success = pSetProcessDpiAwarenessContext(DpiContext);
-		FreeLibrary(User32);
 		return Success;
 	}
-	FreeLibrary(User32);
 
 	switch (DpiContext) {
 	case DPI_AWARENESS_CONTEXT_UNAWARE:
@@ -258,19 +238,15 @@ KXUSERAPI HRESULT WINAPI GetDpiForMonitor(
 	OUT	PUINT				DpiX,
 	OUT	PUINT				DpiY)
 {
-	HMODULE Shcore;
 	HRESULT (WINAPI *pGetDpiForMonitor) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT);
 	HDC DeviceContext;
 	BOOL ISPROCESSDPIAWARE;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetDpiForMonitor = (HRESULT (WINAPI *) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT)) GetProcAddress(Shcore, "GetDpiForMonitor");
+	pGetDpiForMonitor = (HRESULT (WINAPI *) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT)) GetNewerFunction(L"shcore.dll", "GetDpiForMonitor");
 	if (pGetDpiForMonitor) {
 		HRESULT Result = pGetDpiForMonitor(Monitor, DpiType, DpiX, DpiY);
-		FreeLibrary(Shcore);
 		return Result;
 	}
-	FreeLibrary(Shcore);
 
 	if (DpiType >= MDT_MAXIMUM_DPI) {
 		return E_INVALIDARG;
@@ -328,19 +304,15 @@ KXUSERAPI HRESULT WINAPI GetDpiForMonitor(
 KXUSERAPI DEVICE_SCALE_FACTOR WINAPI GetScaleFactorForDevice(
 	IN	DISPLAY_DEVICE_TYPE		deviceType)
 {
-	HMODULE Shcore;
 	DEVICE_SCALE_FACTOR (WINAPI *pGetScaleFactorForDevice) (DISPLAY_DEVICE_TYPE);
 	HDC DeviceContext;
 	ULONG LogPixelsX;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetScaleFactorForDevice = (DEVICE_SCALE_FACTOR (WINAPI *) (DISPLAY_DEVICE_TYPE)) GetProcAddress(Shcore, "GetScaleFactorForDevice");
+	pGetScaleFactorForDevice = (DEVICE_SCALE_FACTOR (WINAPI *) (DISPLAY_DEVICE_TYPE)) GetNewerFunction(L"shcore.dll", "GetScaleFactorForDevice");
 	if (pGetScaleFactorForDevice) {
 		DEVICE_SCALE_FACTOR DeviceScaleFactor = pGetScaleFactorForDevice(deviceType);
-		FreeLibrary(Shcore);
 		return DeviceScaleFactor;
 	}
-	FreeLibrary(Shcore);
 
 	DeviceContext = GetDC(NULL);
 	if (!DeviceContext) {
@@ -357,19 +329,15 @@ KXUSERAPI HRESULT WINAPI GetScaleFactorForMonitor(
 	IN	HMONITOR				Monitor,
 	OUT	PDEVICE_SCALE_FACTOR	ScaleFactor)
 {
-	HMODULE Shcore;
 	HRESULT (WINAPI *pGetScaleFactorForMonitor) (HMONITOR, PDEVICE_SCALE_FACTOR);
 	HDC DeviceContext;
 	ULONG LogPixelsX;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetScaleFactorForMonitor = (HRESULT (WINAPI *) (HMONITOR, PDEVICE_SCALE_FACTOR)) GetProcAddress(Shcore, "GetScaleFactorForMonitor");
+	pGetScaleFactorForMonitor = (HRESULT (WINAPI *) (HMONITOR, PDEVICE_SCALE_FACTOR)) GetNewerFunction(L"shcore.dll", "GetScaleFactorForMonitor");
 	if (pGetScaleFactorForMonitor) {
 		HRESULT Result = pGetScaleFactorForMonitor(Monitor, ScaleFactor);
-		FreeLibrary(Shcore);
 		return Result;
 	}
-	FreeLibrary(Shcore);
 
 	DeviceContext = GetDC(NULL);
 	if (!DeviceContext) {
@@ -387,20 +355,16 @@ KXUSERAPI HRESULT WINAPI GetScaleFactorForMonitor(
 KXUSERAPI UINT WINAPI GetDpiForSystem(
 	VOID)
 {
-	HMODULE User32;
 	UINT (WINAPI *pGetDpiForSystem) (VOID);
 	PROCESS_DPI_AWARENESS DpiAwareness = PROCESS_DPI_UNAWARE;
 	HDC DeviceContext;
 	ULONG LogPixelsX;
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pGetDpiForSystem = (UINT (WINAPI *) (VOID)) GetProcAddress(User32, "GetDpiForSystem");
+	pGetDpiForSystem = (UINT (WINAPI *) (VOID)) GetNewerFunction(L"user32.dll", "GetDpiForSystem");
 	if (pGetDpiForSystem) {
 		UINT Dpi = pGetDpiForSystem();
-		FreeLibrary(User32);
 		return Dpi;
 	}
-	FreeLibrary(User32);
 
 	GetProcessDpiAwareness(NULL, &DpiAwareness);
 	if (DpiAwareness == PROCESS_DPI_UNAWARE) {
@@ -421,40 +385,31 @@ KXUSERAPI UINT WINAPI GetDpiForSystem(
 KXUSERAPI UINT WINAPI GetDpiForWindow(
 	IN	HWND	Window)
 {
-	HMODULE User32;
-	HMODULE Shcore;
 	UINT (WINAPI *pGetDpiForWindow) (HWND);
 	HRESULT (WINAPI *pGetDpiForMonitor) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT);
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pGetDpiForWindow = (UINT (WINAPI *) (HWND)) GetProcAddress(User32, "GetDpiForWindow");
+	pGetDpiForWindow = (UINT (WINAPI *) (HWND)) GetNewerFunction(L"user32.dll", "GetDpiForWindow");
 	if (pGetDpiForWindow) {
 		UINT Dpi = pGetDpiForWindow(Window);
-		FreeLibrary(User32);
 		return Dpi;
 	}
-	FreeLibrary(User32);
 
 	if (!IsWindow(Window)) return 0;
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetDpiForMonitor = (HRESULT (WINAPI *) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT)) GetProcAddress(Shcore, "GetDpiForMonitor");
+	pGetDpiForMonitor = (HRESULT (WINAPI *) (HMONITOR, MONITOR_DPI_TYPE, PUINT, PUINT)) GetNewerFunction(L"shcore.dll", "GetDpiForMonitor");
 	if (pGetDpiForMonitor) {
 		HMONITOR Monitor = MonitorFromWindow(Window, MONITOR_DEFAULTTOPRIMARY);
 		HRESULT Result;
 		UINT DpiX = USER_DEFAULT_SCREEN_DPI, DpiY = USER_DEFAULT_SCREEN_DPI;
 		if (!Monitor) {
-			FreeLibrary(Shcore);
 			return GetDpiForSystem();
 		}
 		Result = pGetDpiForMonitor(Monitor, MDT_EFFECTIVE_DPI, &DpiX, &DpiY);
 		if (FAILED(Result)) {
-			FreeLibrary(Shcore);
 			return GetDpiForSystem();
 		}
 		return DpiX;
 	}
-	FreeLibrary(Shcore);
 
 	return GetDpiForSystem();
 }
@@ -493,17 +448,13 @@ KXUSERAPI BOOL WINAPI AdjustWindowRectExForDpi(
 KXUSERAPI UINT WINAPI GetDpiForShellUIComponent(
 	IN	SHELL_UI_COMPONENT	component)
 {
-	HMODULE Shcore;
 	UINT (WINAPI *pGetDpiForShellUIComponent) (SHELL_UI_COMPONENT);
 
-	Shcore = LoadSystemLibrary(L"shcore.dll");
-	pGetDpiForShellUIComponent = (UINT (WINAPI *) (SHELL_UI_COMPONENT)) GetProcAddress(Shcore, "GetDpiForShellUIComponent");
+	pGetDpiForShellUIComponent = (UINT (WINAPI *) (SHELL_UI_COMPONENT)) GetNewerFunction(L"shcore.dll", "GetDpiForShellUIComponent");
 	if (pGetDpiForShellUIComponent) {
 		UINT Dpi = pGetDpiForShellUIComponent(component);
-		FreeLibrary(Shcore);
 		return Dpi;
 	}
-	FreeLibrary(Shcore);
 
 	return GetDpiForSystem();
 }
@@ -525,17 +476,13 @@ KXUSERAPI BOOL WINAPI PhysicalToLogicalPointForPerMonitorDPI(
 KXUSERAPI BOOL WINAPI EnableNonClientDpiScaling(
 	IN	HWND	Window)
 {
-	HMODULE User32;
 	BOOL (WINAPI *pEnableNonClientDpiScaling) (HWND);
 
-	User32 = LoadSystemLibrary(L"user32.dll");
-	pEnableNonClientDpiScaling = (BOOL (WINAPI *) (HWND)) GetProcAddress(User32, "EnableNonClientDpiScaling");
+	pEnableNonClientDpiScaling = (BOOL (WINAPI *) (HWND)) GetNewerFunction(L"user32.dll", "EnableNonClientDpiScaling");
 	if (pEnableNonClientDpiScaling) {
 		BOOL Success = pEnableNonClientDpiScaling(Window);
-		FreeLibrary(User32);
 		return Success;
 	}
-	FreeLibrary(User32);
 
 	return TRUE;
 }
@@ -608,31 +555,6 @@ VOID CleanupDpiHosting(
 	}
 }
 
-//
-// Newer versions of Windows implement these functions themselves. Returns NULL
-// if the system doesn't have the function. USER32 is always loaded because we
-// import from it, so the returned pointer remains valid.
-//
-STATIC FARPROC GetNewerUser32Function(
-	IN	PCSTR	FunctionName)
-{
-	HMODULE User32;
-	FARPROC Function;
-
-	if (!KexShouldUseWorkaroundsForNewerWindows()) {
-		return NULL;
-	}
-
-	User32 = LoadSystemLibrary(L"user32.dll");
-	if (!User32) {
-		return NULL;
-	}
-
-	Function = GetProcAddress(User32, FunctionName);
-	FreeLibrary(User32);
-	return Function;
-}
-
 STATIC LRESULT CALLBACK DpiHostingCbtHook(
 	IN	INT		Code,
 	IN	WPARAM	WParam,
@@ -665,7 +587,7 @@ KXUSERAPI DPI_HOSTING_BEHAVIOR WINAPI GetThreadDpiHostingBehavior(
 	DPI_HOSTING_BEHAVIOR (WINAPI *SystemFunction) (VOID);
 
 	SystemFunction = (DPI_HOSTING_BEHAVIOR (WINAPI *) (VOID))
-		GetNewerUser32Function("GetThreadDpiHostingBehavior");
+		GetNewerFunction(L"user32.dll", "GetThreadDpiHostingBehavior");
 
 	if (SystemFunction) {
 		return SystemFunction();
@@ -689,7 +611,7 @@ KXUSERAPI DPI_HOSTING_BEHAVIOR WINAPI SetThreadDpiHostingBehavior(
 	ULONG LastError;
 
 	SystemFunction = (DPI_HOSTING_BEHAVIOR (WINAPI *) (DPI_HOSTING_BEHAVIOR))
-		GetNewerUser32Function("SetThreadDpiHostingBehavior");
+		GetNewerFunction(L"user32.dll", "SetThreadDpiHostingBehavior");
 
 	if (SystemFunction) {
 		return SystemFunction(Behavior);
@@ -777,7 +699,7 @@ KXUSERAPI DPI_HOSTING_BEHAVIOR WINAPI GetWindowDpiHostingBehavior(
 	ULONG_PTR Value;
 
 	SystemFunction = (DPI_HOSTING_BEHAVIOR (WINAPI *) (HWND))
-		GetNewerUser32Function("GetWindowDpiHostingBehavior");
+		GetNewerFunction(L"user32.dll", "GetWindowDpiHostingBehavior");
 
 	if (SystemFunction) {
 		return SystemFunction(Window);
@@ -837,7 +759,7 @@ KXUSERAPI BOOL WINAPI SetDialogDpiChangeBehavior(
 	ULONG Behavior;
 
 	SystemFunction = (BOOL (WINAPI *) (HWND, DIALOG_DPI_CHANGE_BEHAVIORS, DIALOG_DPI_CHANGE_BEHAVIORS))
-		GetNewerUser32Function("SetDialogDpiChangeBehavior");
+		GetNewerFunction(L"user32.dll", "SetDialogDpiChangeBehavior");
 
 	if (SystemFunction) {
 		return SystemFunction(Dialog, Mask, Values);
@@ -877,7 +799,7 @@ KXUSERAPI DIALOG_DPI_CHANGE_BEHAVIORS WINAPI GetDialogDpiChangeBehavior(
 	DIALOG_DPI_CHANGE_BEHAVIORS Behavior;
 
 	SystemFunction = (DIALOG_DPI_CHANGE_BEHAVIORS (WINAPI *) (HWND))
-		GetNewerUser32Function("GetDialogDpiChangeBehavior");
+		GetNewerFunction(L"user32.dll", "GetDialogDpiChangeBehavior");
 
 	if (SystemFunction) {
 		return SystemFunction(Dialog);

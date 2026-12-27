@@ -246,15 +246,12 @@ KXUSERAPI BOOL WINAPI GetPointerType(
 	IN	DWORD				PointerId,
 	OUT	PPOINTER_INPUT_TYPE	PointerType)
 {
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerType) (DWORD, PPOINTER_INPUT_TYPE);
-	pGetPointerType = (BOOL (WINAPI *) (DWORD, PPOINTER_INPUT_TYPE)) GetProcAddress(User32, "GetPointerType");
+	pGetPointerType = (BOOL (WINAPI *) (DWORD, PPOINTER_INPUT_TYPE)) GetNewerFunction(L"user32.dll", "GetPointerType");
 	if (pGetPointerType) {
 		BOOL Result = pGetPointerType(PointerId, PointerType);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	if (PointerType == NULL) {
 		SetLastError(ERROR_INVALID_PARAMETER);
@@ -271,15 +268,12 @@ KXUSERAPI BOOL WINAPI GetPointerInfo(
 	IN	DWORD			PointerId,
 	OUT	PPOINTER_INFO	PointerInfo)
 {
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerInfo) (DWORD, PPOINTER_INFO);
-	pGetPointerInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_INFO)) GetProcAddress(User32, "GetPointerInfo");
+	pGetPointerInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_INFO)) GetNewerFunction(L"user32.dll", "GetPointerInfo");
 	if (pGetPointerInfo) {
 		BOOL Result = pGetPointerInfo(PointerId, PointerInfo);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	if (PointerInfo == NULL) {
 		SetLastError(ERROR_INVALID_PARAMETER);
@@ -348,15 +342,12 @@ KXUSERAPI BOOL WINAPI GetPointerTouchInfo(
 	INT Index;
 	PTOUCH_POINT_ENTRY Entry;
 
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerTouchInfo) (DWORD, PPOINTER_TOUCH_INFO);
-	pGetPointerTouchInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_TOUCH_INFO)) GetProcAddress(User32, "GetPointerTouchInfo");
+	pGetPointerTouchInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_TOUCH_INFO)) GetNewerFunction(L"user32.dll", "GetPointerTouchInfo");
 	if (pGetPointerTouchInfo) {
 		BOOL Result = pGetPointerTouchInfo(PointerId, TouchInfo);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	if (TouchInfo == NULL) {
 		SetLastError(ERROR_INVALID_PARAMETER);
@@ -477,15 +468,12 @@ KXUSERAPI BOOL WINAPI GetPointerPenInfo(
 	INT Index;
 	PPEN_POINT_ENTRY Entry;
 
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerPenInfo) (DWORD, PPOINTER_PEN_INFO);
-	pGetPointerPenInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_PEN_INFO)) GetProcAddress(User32, "GetPointerPenInfo");
+	pGetPointerPenInfo = (BOOL (WINAPI *) (DWORD, PPOINTER_PEN_INFO)) GetNewerFunction(L"user32.dll", "GetPointerPenInfo");
 	if (pGetPointerPenInfo) {
 		BOOL Result = pGetPointerPenInfo(PointerId, PenInfo);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	if (PenInfo == NULL) {
 		SetLastError(ERROR_INVALID_PARAMETER);
@@ -566,7 +554,6 @@ KXUSERAPI BOOL WINAPI GetPointerDevice(
 	IN	HANDLE					Device,
 	OUT	PPOINTER_DEVICE_INFO	PointerDevice)
 {
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerDevice) (HANDLE, PPOINTER_DEVICE_INFO);
 	PPOINTER_DEVICE_INFO Devices;
 	UINT32 Count;
@@ -574,13 +561,11 @@ KXUSERAPI BOOL WINAPI GetPointerDevice(
 	UINT32 Index;
 	BOOL Found;
 
-	pGetPointerDevice = (BOOL (WINAPI *) (HANDLE, PPOINTER_DEVICE_INFO)) GetProcAddress(User32, "GetPointerDevice");
+	pGetPointerDevice = (BOOL (WINAPI *) (HANDLE, PPOINTER_DEVICE_INFO)) GetNewerFunction(L"user32.dll", "GetPointerDevice");
 	if (pGetPointerDevice) {
 		BOOL Result = pGetPointerDevice(Device, PointerDevice);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	if (Device == NULL || PointerDevice == NULL) {
 		SetLastError(ERROR_INVALID_PARAMETER);
@@ -639,17 +624,14 @@ KXUSERAPI BOOL WINAPI GetPointerInputTransform(
 	IN	UINT32				HistoryCount,
 	OUT	PINPUT_TRANSFORM	InputTransform)
 {
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pGetPointerInputTransform) (UINT32, UINT32, PINPUT_TRANSFORM);
 	POINTER_INFO PointerInfo;
 
-	pGetPointerInputTransform = (BOOL (WINAPI *) (UINT32, UINT32, PINPUT_TRANSFORM)) GetProcAddress(User32, "GetPointerInputTransform");
+	pGetPointerInputTransform = (BOOL (WINAPI *) (UINT32, UINT32, PINPUT_TRANSFORM)) GetNewerFunction(L"user32.dll", "GetPointerInputTransform");
 	if (pGetPointerInputTransform) {
 		BOOL Result = pGetPointerInputTransform(PointerId, HistoryCount, InputTransform);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	// Without touch or pen input so far, only the mouse (pointer 0) is known.
 	if (InputTransform == NULL || HistoryCount == 0 ||
@@ -742,15 +724,12 @@ KXUSERAPI BOOL WINAPI SetWindowFeedbackSetting(
 KXUSERAPI BOOL WINAPI IsMouseInPointerEnabled(
 	VOID)
 {
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pIsMouseInPointerEnabled) (VOID);
-	pIsMouseInPointerEnabled = (BOOL (WINAPI *) (VOID)) GetProcAddress(User32, "IsMouseInPointerEnabled");
+	pIsMouseInPointerEnabled = (BOOL (WINAPI *) (VOID)) GetNewerFunction(L"user32.dll", "IsMouseInPointerEnabled");
 	if (pIsMouseInPointerEnabled) {
 		BOOL Result = pIsMouseInPointerEnabled();
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	return g_MouseInPointerEnabled;
 }
@@ -760,15 +739,12 @@ KXUSERAPI BOOL WINAPI EnableMouseInPointer(
 {
 	STATIC BOOLEAN AlreadyCalled = FALSE;
 
-	HMODULE User32 = LoadSystemLibrary(L"user32.dll");
 	BOOL (WINAPI *pEnableMouseInPointer) (BOOL);
-	pEnableMouseInPointer = (BOOL (WINAPI *) (BOOL)) GetProcAddress(User32, "EnableMouseInPointer");
+	pEnableMouseInPointer = (BOOL (WINAPI *) (BOOL)) GetNewerFunction(L"user32.dll", "EnableMouseInPointer");
 	if (pEnableMouseInPointer) {
 		BOOL Result = pEnableMouseInPointer(Enabled);
-		FreeLibrary(User32);
 		return Result;
 	}
-	FreeLibrary(User32);
 
 	// normalize boolean into the range (0,1)
 	Enabled = !!Enabled;

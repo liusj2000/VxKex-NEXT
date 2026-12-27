@@ -56,6 +56,10 @@ typedef struct _PEN_POINT_ENTRY {
 HMODULE LoadSystemLibrary(
 	LPCWSTR	FileName);
 
+FARPROC GetNewerFunction(
+	IN	PCWSTR	DllName,
+	IN	PCSTR	FunctionName);
+
 //
 // scaling.c
 //
